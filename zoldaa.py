@@ -9,7 +9,7 @@ from pymongo import MongoClient
 from threading import Thread
 from transformers import pipeline, TextIteratorStreamer
 
-
+st.logo(icon_image = "Screenshot 2026-02-28 165151.png")
 
 
 #MongoDB access
