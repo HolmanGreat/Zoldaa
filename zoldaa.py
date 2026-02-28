@@ -9,7 +9,23 @@ from pymongo import MongoClient
 from threading import Thread
 from transformers import pipeline, TextIteratorStreamer
 
+
+st.set_page_config(page_title="Zoldaa") 
 st.logo("Screenshot 2026-02-28 165151.png")
+
+
+# Hide Streamlit's default menu, footer, and header decoration
+hide_st_style = """
+            <style>
+            #MainMenu {visibility: hidden;}
+            footer {visibility: hidden;}
+            header {visibility: hidden;}
+            </style>
+            """
+st.markdown(hide_st_style, unsafe_allow_html=True)
+
+
+
 
 
 #MongoDB access
