@@ -10,6 +10,7 @@ from threading import Thread
 from transformers import pipeline, TextIteratorStreamer
 
 
+
 st.set_page_config(page_title="Zoldaa") 
 st.logo("Screenshot 2026-03-02 205829.png", size = "large")
 
