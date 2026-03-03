@@ -11,7 +11,7 @@ from transformers import pipeline, TextIteratorStreamer
 
 
 st.set_page_config(page_title="Zoldaa") 
-st.logo("Screenshot 2026-02-28 165151.png")
+st.logo("Screenshot 2026-03-02 205829.png")
 
 
 # Hide Streamlit's default menu, footer, and header decoration
