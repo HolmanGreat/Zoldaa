@@ -150,7 +150,7 @@ def login_signup_page():
           </h1>
           <p style="
           text-align: center; 
-          color: #EEDAFBFF; 
+          color: #EEDAFB; 
           font-size: 14px; 
           margin-top: -10px;
           margin-bottom: 25px;
