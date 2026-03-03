@@ -9,9 +9,9 @@ from pymongo import MongoClient
 from threading import Thread
 from transformers import pipeline, TextIteratorStreamer
 
-
+logo_icon="Screenshot 2026-03-02 205829.png"
 st.set_page_config(page_title="Zoldaa") 
-st.logo("Screenshot 2026-03-02 205829.png")
+st.logo("Screenshot 2026-03-02 205829.png", size = "large")
 
 
 # Hide Streamlit's default menu, footer, and header decoration
