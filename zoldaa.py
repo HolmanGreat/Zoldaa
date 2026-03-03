@@ -9,7 +9,7 @@ from pymongo import MongoClient
 from threading import Thread
 from transformers import pipeline, TextIteratorStreamer
 
-logo_icon="Screenshot 2026-03-02 205829.png"
+
 st.set_page_config(page_title="Zoldaa") 
 st.logo("Screenshot 2026-03-02 205829.png", size = "large")
 
@@ -509,9 +509,9 @@ def landing_page():
     st.markdown(
           """
           <h1 style="
-          color: #007D8C; 
+          color: #EEDAFB; 
           text-align: center; 
-          font-family: 'Helvetica Neue', sans-serif; 
+          font-family: Generic Serif; 
           letter-spacing: 1px;
           font-weight: 700;
           margin-bottom: 0px;
@@ -520,7 +520,7 @@ def landing_page():
           </h1>
           <p style="
           text-align: center; 
-          color: #555555; 
+          color: #4D0D78; 
           font-size: 14px; 
           margin-top: -10px;
           margin-bottom: 25px;
