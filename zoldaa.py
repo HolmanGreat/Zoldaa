@@ -139,7 +139,7 @@ def login_signup_page():
     st.markdown(
           """
           <h1 style="
-          color: #EEDAFBFF; 
+          color: #4D0D78; 
           text-align: center; 
           font-family: Generic Serif; 
           letter-spacing: 1px;
@@ -150,7 +150,7 @@ def login_signup_page():
           </h1>
           <p style="
           text-align: center; 
-          color: #555555; 
+          color: #EEDAFBFF; 
           font-size: 14px; 
           margin-top: -10px;
           margin-bottom: 25px;
