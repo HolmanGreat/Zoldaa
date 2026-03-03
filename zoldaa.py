@@ -133,14 +133,15 @@ def severity_label(score):
 
 # -------------------------------
 # AUTH UI
+#'Helvetica Neue', sans-serif
 # -------------------------------
 def login_signup_page():
     st.markdown(
           """
           <h1 style="
-          color: #007D8C; 
+          color: #4D0D78FF; 
           text-align: center; 
-          font-family: 'Helvetica Neue', sans-serif; 
+          font-family: Generic Serif; 
           letter-spacing: 1px;
           font-weight: 700;
           margin-bottom: 0px;
