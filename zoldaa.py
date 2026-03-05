@@ -194,66 +194,7 @@ def login_signup_page():
                 st.success("Account created and consent recorded.")
                 st.rerun()
 
-# -------------------------------
-'''def login_signup_page():
-    st.markdown(
-          """
-          <h1 style="
-          color: #EEDAFB; 
-          text-align: center; 
-          font-family: Generic Serif; 
-          letter-spacing: 1px;
-          font-weight: 700;
-          margin-bottom: 0px;
-          ">
-           ZOLDAA
-          </h1>
-          <p style="
-          text-align: center; 
-          color: #4D0D78; 
-          font-size: 14px; 
-          margin-top: -10px;
-          margin-bottom: 25px;
-          ">
-          Stand Tall & Thrive ✨
-         </p>
-         """, 
-         unsafe_allow_html=True
-     )
 
-    st.divider() 
-    st.image("dope_cover.png")
-    login, signup = st.tabs(["Login", "Sign Up"])
-    
-
-    with login:
-        user = st.text_input("Username")
-        pw = st.text_input("Password", type="password")
-
-        if st.button("Login"):
-            if signups.find_one({"Name": user, "Password": pw}):
-                st.session_state.logged_in = True
-                st.session_state.username = user
-                st.session_state.need_to_enter_symptoms = False
-                st.rerun()
-            else:
-                st.error("Invalid credentials")
-
-    with signup:
-        user = st.text_input("New Username")
-        pw = st.text_input("New Password", type="password")
-
-        if st.button("Create Account"):
-            if signups.find_one({"Name": user}):
-                st.error("Username exists")
-            else:
-                signups.insert_one({"Name": user, "Password": pw})
-                st.session_state.logged_in = True
-                st.session_state.username = user
-                st.session_state.need_to_enter_symptoms = True
-                st.success("Account created")
-                st.rerun()
-'''
 
 def energy_levels(score):
     if score <= 3:
