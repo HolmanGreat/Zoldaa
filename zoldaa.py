@@ -174,8 +174,8 @@ def login_signup_page():
 
         # Explicit Consent for Legal Compliance
         st.markdown("---")
-        agree_terms = st.checkbox("I agree to the Privacy Policy & Data Handling")
-        agree_medical = st.checkbox("I understand ZOLDAA does not provide medical diagnoses")
+        agree_terms = st.checkbox("*I agree to the Privacy Policy & Data Handling*")
+        agree_medical = st.checkbox("*I understand ZOLDAA does not provide medical diagnoses*")
 
         if st.button("Create Account", disabled=not (agree_terms and agree_medical)):
             if signups.find_one({"Name": user}):
