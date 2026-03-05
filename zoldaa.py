@@ -134,9 +134,68 @@ def severity_label(score):
 
 # -------------------------------
 # AUTH UI
-#'Helvetica Neue', sans-serif
-# -------------------------------
+# ------------------------------
 def login_signup_page():
+    st.markdown(
+          """
+          <h1 style="color: #EEDAFB; text-align: center; font-family: Generic Serif; letter-spacing: 1px; font-weight: 700; margin-bottom: 0px;">
+           ZOLDAA
+          </h1>
+          <p style="text-align: center; color: #4D0D78; font-size: 14px; margin-top: -10px; margin-bottom: 25px;">
+          Stand Tall & Thrive ✨
+         </p>
+         """, 
+         unsafe_allow_html=True
+     )
+
+    st.divider() 
+    st.image("dope_cover.png")
+    login, signup = st.tabs(["Login", "Sign Up"])
+
+    with login:
+        user = st.text_input("Username", key="login_user")
+        pw = st.text_input("Password", type="password", key="login_pw")
+        
+        # Passive Consent for UX
+        st.caption("By logging in, you agree to ZOLDAA's Terms and Medical Disclaimer.")
+
+        if st.button("Login"):
+            if signups.find_one({"Name": user, "Password": pw}):
+                st.session_state.logged_in = True
+                st.session_state.username = user
+                st.session_state.need_to_enter_symptoms = False
+                st.rerun()
+            else:
+                st.error("Invalid credentials")
+
+    with signup:
+        user = st.text_input("New Username", key="signup_user")
+        pw = st.text_input("New Password", type="password", key="signup_pw")
+
+        # Explicit Consent for Legal Compliance
+        st.markdown("---")
+        agree_terms = st.checkbox("I agree to the Privacy Policy & Data Handling")
+        agree_medical = st.checkbox("I understand ZOLDAA does not provide medical diagnoses")
+
+        if st.button("Create Account", disabled=not (agree_terms and agree_medical)):
+            if signups.find_one({"Name": user}):
+                st.error("Username exists")
+            else:
+                # Adding the Timestamp and Consent flag to your DB
+                signups.insert_one({
+                    "Name": user, 
+                    "Password": pw,
+                    "consented": True,
+                    "consent_timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                })
+                st.session_state.logged_in = True
+                st.session_state.username = user
+                st.session_state.need_to_enter_symptoms = True
+                st.success("Account created and consent recorded.")
+                st.rerun()
+
+# -------------------------------
+'''def login_signup_page():
     st.markdown(
           """
           <h1 style="
@@ -194,7 +253,7 @@ def login_signup_page():
                 st.session_state.need_to_enter_symptoms = True
                 st.success("Account created")
                 st.rerun()
-
+'''
 
 def energy_levels(score):
     if score <= 3:
