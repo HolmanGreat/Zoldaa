@@ -626,6 +626,132 @@ def get_user_profile(username):
 
 
 # -------------------------------
+# BODY SIGNALS
+# -------------------------------
+
+def detect_body_signals(username):
+
+    df = load_logs_df(username)
+
+    signals = []
+
+    if df.empty:
+        return signals
+
+    cramps_avg = df[df["symptom"]=="Cramps"]["score"].mean()
+    fatigue_avg = df[df["symptom"]=="Fatigue"]["score"].mean()
+    migraine_avg = df[df["symptom"]=="Migraines"]["score"].mean()
+
+    if cramps_avg >= 7:
+        signals.append("⚡ High cramp intensity pattern")
+
+    if fatigue_avg >= 6:
+        signals.append("🪫 Energy dips frequently")
+
+    if migraine_avg >= 6:
+        signals.append("🤕 Migraine risk pattern")
+
+    return signals
+
+
+# -------------------------------
+# BODY FORECAST
+# -------------------------------
+
+def body_forecast(username):
+
+    df = load_logs_df(username)
+
+    if df.empty:
+        return {}
+
+    forecast = {}
+
+    avg = df.groupby("symptom")["score"].mean()
+
+    for symptom, score in avg.items():
+
+        if score >= 7:
+            forecast[symptom] = "High"
+        elif score >= 4:
+            forecast[symptom] = "Moderate"
+        else:
+            forecast[symptom] = "Low"
+
+    return forecast
+
+
+def forecast_tab():
+
+    forecast = body_forecast(st.session_state.username)
+
+    if not forecast:
+        st.info("Not enough data yet")
+        return
+
+    st.subheader("Aurora Body Forecast")
+
+    for symptom, risk in forecast.items():
+
+        if risk == "High":
+            st.error(f"{symptom} risk is high")
+
+        elif risk == "Moderate":
+            st.warning(f"{symptom} risk is moderate")
+
+        else:
+            st.success(f"{symptom} risk is low")
+
+
+
+def signals_dashboard():
+
+    signals = detect_body_signals(st.session_state.username)
+
+    st.subheader("⚡ Body Signals")
+
+    if not signals:
+        st.success("Your body looks stable today")
+
+    for signal in signals:
+        st.warning(signal)
+
+
+
+def cycle_dashboard():
+
+    next_period = predict_next_period(st.session_state.username)
+    day = current_cycle_day(st.session_state.username)
+
+    if day:
+        phase = cycle_phase(day)
+
+        st.subheader("Cycle Intelligence")
+
+        st.info(f"Cycle Day: {day}")
+        st.info(f"Current Phase: {phase}")
+
+    if next_period:
+        st.warning(f"Next period expected around {next_period.date()}")
+
+
+def aurora_message():
+
+    signals = detect_body_signals(st.session_state.username)
+
+    if signals:
+
+        st.info(
+        f"""
+        Aurora noticed something:
+
+        {signals[0]}
+
+        You might want to take it easy today.
+        """
+        )
+
+# -------------------------------
 # MAIN APP
 # -------------------------------
 def landing_page():
@@ -655,15 +781,18 @@ def landing_page():
      )
 
     st.divider()  
-    app = st.sidebar.selectbox("Menu",["📝 Journals","🧭 Metrics", "🧠Insights","✨ Ask Aurora", "🌏 About","❌ Log Out"])
+    app = st.sidebar.selectbox("Menu",["👩🏼‍🦰 Home","📝 Journals","🧭 Cycles", "🧠Signals","✨ Ask Aurora", "🌏 About","❌ Log Out"])
 
-    if app == "📝 Journals":
+    if app == "👩🏼‍🦰 Home":
+        aurora_message()          
+    elif app == "📝 Journals":
         today_tab()
-    elif app == "🧭 Metrics":
-        metrics_tab()
-    elif app == "🧠Insights":
-        symptoms_insights()
-        insights_tab()
+    elif app == "🧭 Cycles":
+        cycle_dashboard()
+    elif app == "🧠Signals":
+        signals_dashboard()
+        #symptoms_insights()
+        #insights_tab()
     elif app == "✨ Ask Aurora":
         if "messages" not in st.session_state:
             st.session_state.messages = []
@@ -690,7 +819,27 @@ def landing_page():
                 streamer = TextIteratorStreamer(pipe.tokenizer, skip_prompt=True, skip_special_tokens=True)
         
                 # Prepare arguments
-                messages = st.session_state.messages # Use full history for context
+                #messages = st.session_state.messages # Use full history for context
+                profile = get_user_profile(st.session_state.username)
+                signals = detect_body_signals(st.session_state.username)
+                forecast = body_forecast(st.session_state.username)
+                
+                context = f"""
+                User health profile:
+                Common symptoms: {profile.get('common_symptoms')}
+                Sleep pattern score: {profile.get('sleep_pattern')}
+                
+                Current body signals:
+                {signals}
+                
+                Body forecast:
+                {forecast}
+                """
+                
+                messages = [
+                         {"role":"system","content":f"You are Aurora, a warm AI companion helping women understand their body. {context}"}
+                         ] + st.session_state.messages
+                        
                 generation_kwargs = dict(
                     text_inputs=messages, 
                     streamer=streamer,
