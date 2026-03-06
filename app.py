@@ -77,7 +77,7 @@ DEFAULT_SYMPTOMS = [
 def get_user_doc(username):
     return period_symptoms.find_one({"ID": username}) or {}
 
-def save_symptom_library(username, default_symptoms, custom_symptoms):
+'''def save_symptom_library(username, default_symptoms, custom_symptoms):
     period_symptoms.update_one(
         {"ID": username},
         {
@@ -87,7 +87,7 @@ def save_symptom_library(username, default_symptoms, custom_symptoms):
             }
         },
         upsert=True
-    )
+    )'''
 
 def get_all_symptoms(username):
     doc = get_user_doc(username)
@@ -196,7 +196,7 @@ def login_signup_page():
 
 
 
-def energy_levels(score):
+'''def energy_levels(score):
     if score <= 3:
         # Using a span with font-size to enlarge the emoji
         st.markdown('<p style="text-align: center; font-size: 50px;">🪫</p>', unsafe_allow_html=True)
@@ -340,12 +340,12 @@ def heavy_bleeding():
         clots_button = st.toggle("Clots seen")
         if clots_button:
             st.write("Clots seen!")
-        return heavy_bleeding_val
+        return heavy_bleeding_val'''
 
 # -------------------------------
 # SYMPTOM SETUP
 # -------------------------------
-def pick_symptoms():
+'''def pick_symptoms():
     st.subheader("Select your symptoms")
 
     selected_defaults = []
@@ -372,7 +372,7 @@ def pick_symptoms():
 
         st.session_state.need_to_enter_symptoms = False
         st.success("Symptoms saved")
-        st.rerun()
+        st.rerun()'''
 
 # -------------------------------
 # TABS
@@ -521,7 +521,110 @@ def symptoms_insights():
         st.warning("No logs available for this user.")
 
 
-    
+# -------------------------------
+# CYCLE INTELLIGENCE ENGINE
+# -------------------------------
+
+def get_cycles(username):
+    doc = get_user_doc(username)
+    return doc.get("cycles", [])
+
+
+def log_period_start(username):
+    today = date.today().isoformat()
+
+    period_symptoms.update_one(
+        {"ID": username},
+        {"$push": {"cycles": {"start": today}}},
+        upsert=True
+    )
+
+
+def predict_next_period(username):
+
+    cycles = get_cycles(username)
+
+    if len(cycles) < 2:
+        return None
+
+    dates = [datetime.fromisoformat(c["start"]) for c in cycles]
+
+    lengths = []
+    for i in range(1, len(dates)):
+        lengths.append((dates[i] - dates[i-1]).days)
+
+    avg_cycle = int(sum(lengths) / len(lengths))
+
+    next_period = dates[-1] + timedelta(days=avg_cycle)
+
+    return next_period
+
+
+def current_cycle_day(username):
+
+    cycles = get_cycles(username)
+
+    if not cycles:
+        return None
+
+    last_start = datetime.fromisoformat(cycles[-1]["start"])
+
+    return (datetime.today() - last_start).days
+
+
+def cycle_phase(day):
+
+    if day <= 5:
+        return "Menstrual"
+    elif day <= 13:
+        return "Follicular"
+    elif day <= 16:
+        return "Ovulation"
+    else:
+        return "Luteal"
+
+
+# -------------------------------
+# USER PROFILE MEMORY
+# -------------------------------
+
+def update_user_profile(username):
+
+    df = load_logs_df(username)
+
+    if df.empty:
+        return
+
+    avg_scores = df.groupby("symptom")["score"].mean()
+
+    common_symptoms = (
+        avg_scores.sort_values(ascending=False)
+        .head(3)
+        .index
+        .tolist()
+    )
+
+    sleep_pattern = df[df["symptom"]=="Sleep problems"]["score"].mean()
+
+    period_symptoms.update_one(
+        {"ID": username},
+        {
+            "$set": {
+                "profile.common_symptoms": common_symptoms,
+                "profile.sleep_pattern": sleep_pattern
+            }
+        },
+        upsert=True
+    )
+
+
+def get_user_profile(username):
+
+    doc = get_user_doc(username)
+
+    return doc.get("profile", {})
+
+
 # -------------------------------
 # MAIN APP
 # -------------------------------
