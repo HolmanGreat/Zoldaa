@@ -416,7 +416,49 @@ def today_tab():
         save_daily_log(st.session_state.username, scores)
         st.success("Logged successfully")
 
+def new_today_tab():
+    symptoms = get_all_symptoms(st.session_state.username)
 
+    if not symptoms:
+        st.warning("No symptoms configured")
+        pick_symptoms()
+        return
+
+    st.subheader("Journal Symptoms", text_alignment="center")
+
+    scores = {}
+
+    # Loop through each symptom and dynamically create the UI based on what is configured
+    for symptom in symptoms:
+        if symptom == "Fatigue":
+            scores[symptom] = st.slider(f"Rate your {symptom}", 0, 10, 0)
+        elif symptom == "Bloating":
+            scores[symptom] = st.slider(f"Rate your {symptom}", 0, 10, 0)
+        elif symptom == "Sleep problems":
+            scores[symptom] = st.slider(f"Rate your {symptom}", 0, 10, 0)
+        elif symptom == "Back pain":
+            scores[symptom] = st.slider(f"Rate your {symptom}", 0, 10, 0)
+        elif symptom == "Food cravings":
+            scores[symptom] = st.slider(f"Rate your {symptom}", 0, 10, 0)
+        elif symptom == "Cramps":
+            scores[symptom] = st.slider(f"Rate your {symptom}", 0, 10, 0)
+        elif symptom == "Heavy bleeding":
+            scores[symptom] = st.slider(f"Rate your {symptom}", 0, 10, 0)
+        elif symptom == "Mood swings":
+            scores[symptom] = st.slider(f"Rate your {symptom}", 0, 10, 0)
+        elif symptom == "Migraines":
+            scores[symptom] = st.slider(f"Rate your {symptom}", 0, 10, 0)
+        else:
+            scores[symptom] = st.slider(symptom, 0, 10, 0)
+
+        # Severity Label
+        st.caption(severity_label(scores[symptom]))
+
+    # Save the journal entry
+    if st.button("Save Today"):
+        save_daily_log(st.session_state.username, scores)  # Save the journal entry
+        update_user_profile(st.session_state.username)     # Update the user profile based on new data
+        st.success("Logged successfully")  # Confirmation message
 
 def metrics_tab():
     df = load_logs_df(st.session_state.username)
@@ -781,12 +823,14 @@ def landing_page():
      )
 
     st.divider()  
-    app = st.sidebar.selectbox("Menu",["👩🏼‍🦰 Home","📝 Journals","🧭 Cycles", "🧠Signals","✨ Ask Aurora", "🌏 About","❌ Log Out"])
+    app = st.sidebar.selectbox("Menu",["👩🏼‍🦰 Home","📝 Journals","🧭 Cycles", "🧠Signals","🔮Forecast","✨ Ask Aurora", "🌏 About","❌ Log Out"])
 
     if app == "👩🏼‍🦰 Home":
-        aurora_message()          
+        aurora_message()
+    elif app == "🔮Forecast":
+         forecast_tab()       
     elif app == "📝 Journals":
-        today_tab()
+        new_today_tab()
     elif app == "🧭 Cycles":
         cycle_dashboard()
     elif app == "🧠Signals":
