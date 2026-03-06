@@ -2,34 +2,34 @@ import asyncio
 import pandas as pd
 import plotly.express as px
 import torch
-import os
 import streamlit as st
 from datetime import date
 from datetime import datetime, timedelta
 from pymongo import MongoClient
 from threading import Thread
-#from transformers import pipeline, TextIteratorStreamer
-from testbot import initialize_parlant, get_response
+from transformers import pipeline, TextIteratorStreamer
+
+
+
+st.set_page_config(page_title="Zoldaa") 
+st.logo("Screenshot 2026-03-02 205829.png", size = "large")
+
+
+# Hide Streamlit's default menu, footer, and header decoration
+hide_st_style = """
+            <style>
+            footer {visibility: hidden;}
+            </style>
+            """
+st.markdown(hide_st_style, unsafe_allow_html=True)
+
+
 
 
 
 #MongoDB access
 db_access = st.secrets.mongo_db_key
 
-# Load from Streamlit secrets
-os.environ["LITELLM_PROVIDER_API_KEY"] = st.secrets["huggingface_api_key"]
-
-# Optional but recommended
-os.environ["HUGGINGFACE_API_KEY"] = st.secrets["huggingface_api_key"]
-
-# Model
-os.environ["LITELLM_PROVIDER_MODEL_NAME"] = (
-    "huggingface/Qwen/Qwen3-0.6B"
-)
-# Embeddings
-os.environ["PARLANT_EMBEDDING_MODEL"] = (
-    "sentence-transformers/all-MiniLM-L6-v2"
-)
 
 # -------------------------------
 # DATABASE SETUP
@@ -39,6 +39,13 @@ db = client["Sierra-Nevada"]
 
 signups = db["SignUps"]
 period_symptoms = db["PeriodSymptoms"]
+
+
+@st.cache_resource
+def load_pipeline():
+    # Adding torch_dtype="auto" or "float16" speeds up GPU inference
+    return pipeline("text-generation", model="Qwen/Qwen2.5-0.5B-Instruct", dtype=torch.float16)
+pipe = load_pipeline()
 
 
 
@@ -127,13 +134,30 @@ def severity_label(score):
 
 # -------------------------------
 # AUTH UI
-# -------------------------------
+# ------------------------------
 def login_signup_page():
+    st.markdown(
+          """
+          <h1 style="color: #EEDAFB; text-align: center; font-family: Generic Serif; letter-spacing: 1px; font-weight: 700; margin-bottom: 0px;">
+           ZOLDAA
+          </h1>
+          <p style="text-align: center; color: #4D0D78; font-size: 14px; margin-top: -10px; margin-bottom: 25px;">
+          Stand Tall & Thrive ✨
+         </p>
+         """, 
+         unsafe_allow_html=True
+     )
+
+    st.divider() 
+    st.image("dope_cover.png")
     login, signup = st.tabs(["Login", "Sign Up"])
 
     with login:
-        user = st.text_input("Username")
-        pw = st.text_input("Password", type="password")
+        user = st.text_input("Username", key="login_user")
+        pw = st.text_input("Password", type="password", key="login_pw")
+        
+        # Passive Consent for UX
+        st.caption("By logging in, you agree to ZOLDAA's Terms and Medical Disclaimer.")
 
         if st.button("Login"):
             if signups.find_one({"Name": user, "Password": pw}):
@@ -145,19 +169,178 @@ def login_signup_page():
                 st.error("Invalid credentials")
 
     with signup:
-        user = st.text_input("New Username")
-        pw = st.text_input("New Password", type="password")
+        user = st.text_input("New Username", key="signup_user")
+        pw = st.text_input("New Password", type="password", key="signup_pw")
 
-        if st.button("Create Account"):
+        # Explicit Consent for Legal Compliance
+        st.markdown("---")
+        agree_terms = st.checkbox("*I agree to the Privacy Policy & Data Handling*")
+        agree_medical = st.checkbox("*I understand ZOLDAA does not provide medical diagnoses*")
+
+        if st.button("Create Account", disabled=not (agree_terms and agree_medical)):
             if signups.find_one({"Name": user}):
                 st.error("Username exists")
             else:
-                signups.insert_one({"Name": user, "Password": pw})
+                # Adding the Timestamp and Consent flag to your DB
+                signups.insert_one({
+                    "Name": user, 
+                    "Password": pw,
+                    "consented": True,
+                    "consent_timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                })
                 st.session_state.logged_in = True
                 st.session_state.username = user
                 st.session_state.need_to_enter_symptoms = True
-                st.success("Account created")
+                st.success("Account created and consent recorded.")
                 st.rerun()
+
+
+
+def energy_levels(score):
+    if score <= 3:
+        # Using a span with font-size to enlarge the emoji
+        st.markdown('<p style="text-align: center; font-size: 50px;">🪫</p>', unsafe_allow_html=True)
+    elif score <= 6:
+        st.markdown('<p style="text-align: center; font-size: 30px;">🟡 Moderate</p>', unsafe_allow_html=True)
+    else:
+        st.markdown('<p style="text-align: center; font-size: 50px;">🔋</p>', unsafe_allow_html=True)
+
+
+def fatigue():
+    fatigue_emoji_placeholder = st.empty()
+    st.markdown("Your Energy Levels At The Moment?",text_alignment="center")
+    energy_val = st.select_slider(label="Energy",
+                              options=[1,2,3,4,5,6,7,8,9,10],
+                              value= 1,
+                              key = "energy_slider")
+    return energy_val
+    
+    # Update the placeholder at the top of the page with the current selection
+    fatigue_emoji_placeholder.markdown(f"## {energy}", text_alignment="center")
+    energy_levels(energy)
+
+    
+
+def mood():
+    # Create a placeholder for the emoji
+    emoji_placeholder = st.empty()
+    st.markdown("What's Your Mood like now?", text_alignment= "center")
+    st.write(" ")
+    mood = st.select_slider(
+                label="Mood",
+                options=["😡","😠","😖","😞","☹️","😕","😓","😔","😒","😑","😐","🙄"],
+                value="😒"
+                )
+
+    # Update the placeholder at the top of the page with the current selection
+    emoji_placeholder.markdown(f"## {mood}", text_alignment="center")
+
+
+def migraine():
+    st.markdown('<p style = "text-align: center; font-size: 30px;">🤦🏾‍♀️</p>',unsafe_allow_html=True)
+    st.markdown("Head Pain Level Right Now?", text_alignment="center")
+    # Return value of this widget
+    migraine_val = st.select_slider(
+        label="Migraine",
+        options=[1,2,3,4,5,6,7,8,9,10],
+        value=1,
+        key = "migraine_slider"
+    )
+    return migraine_val
+
+
+def cramps():
+    st.markdown('<p style = "text-align: center; font-size: 30px;">⚡</p>',unsafe_allow_html=True)
+    st.markdown("How's the cramping?", text_alignment="center", help="1 is very mild, 10 is unbearable")
+    # Return value of this widget
+    cramps_val = st.select_slider(
+        label="Cramps",
+        options=[1,2,3,4,5,6,7,8,9,10],
+        value=1,
+        key = "cramps_slider"
+    )
+    return cramps_val
+
+
+def bloating():
+    st.markdown('<p style = "text-align: center; font-size: 30px;">🤢</p>',unsafe_allow_html=True)
+    st.markdown("How's the bloating right now?", text_alignment="center")
+    # Return value of this widget
+    bloating_val = st.select_slider(
+        label="Bloated",
+        options=[1,2,3,4,5,6,7,8,9,10],
+        value=1,
+        key = "bloat_slider"
+    )
+    return bloating_val
+
+def sleep():
+    st.markdown('<p style = "text-align: center; font-size: 30px;">💤</p>',unsafe_allow_html=True)
+    st.markdown("How was your rest last night?", text_alignment="center")
+    # Return value of this widget
+    sleep_val = st.select_slider(
+        label="Sleep",
+        options=[1,2,3,4,5,6,7,8,9,10],
+        value=1,
+        key = "sleep_slider"
+    )
+    return sleep_val
+
+def food_cravings():
+    st.markdown('<p style = "text-align: center; font-size: 30px;">🍔</p>',unsafe_allow_html=True)
+    st.markdown("Rate your major snack cravings at the moment", text_alignment="center")
+    # Return value of this widget
+    food_cravings_val = st.select_slider(
+        label="Food Cravings",
+        options=[1,2,3,4,5,6,7,8,9,10],
+        value=1,
+        key = "food_cravings_slider"
+    )
+    return food_cravings_val
+
+def back_pain():
+    st.markdown('<p style = "text-align: center; font-size: 30px;">🙇🏼‍♀️</p>',unsafe_allow_html=True)
+    st.markdown("Back pain level at the moment?", text_alignment="center")
+    # Return value of this widget
+    back_pain_val = st.select_slider(
+        label="Back pain",
+        options=[1,2,3,4,5,6,7,8,9,10],
+        value=1,
+        key = "backpain_val"
+    )
+    return back_pain_val
+
+def heavy_bleeding():
+    with st.container():
+        st.markdown('<p style="text-align: center; font-size: 30px;">🩸</p>', unsafe_allow_html=True)
+        
+        # Every number now has an objective "anchor"
+        descriptions = {
+            1: "Spotting: Just a few drops.",
+            2: "Very Light: Product changed 1-2 times/day (mostly clean).",
+            3: "Light: Product changed 3 times/day (lightly soiled).",
+            4: "Light-Mod: Changing regular products every 6+ hours.",
+            5: "Moderate: Changing regular products every 4 hours.",
+            6: "Moderate-Heavy: Soaking a regular product every 3 hours.",
+            7: "Heavy: Soaking a 'Super' product every 2 hours.",
+            8: "Very Heavy: Soaking a 'Super' product every 1 hour.",
+            9: "Extreme: Changing products every 30-60 mins + large clots.",
+            10: "Danger Zone: Soaking through pads AND tampons simultaneously."
+        }
+        
+        heavy_bleeding_val = st.select_slider(
+               label="Select Flow Intensity",
+               options=list(descriptions.keys()),
+               help="Clinical heavy bleeding is typically 7 or higher."
+            )
+        
+        # Display the objective metric clearly under the slider
+        st.info(f"Status| {descriptions[heavy_bleeding_val]}")
+        
+        clots_button = st.toggle("Clots seen")
+        if clots_button:
+            st.write("Clots seen!")
+        return heavy_bleeding_val
 
 # -------------------------------
 # SYMPTOM SETUP
@@ -202,17 +385,38 @@ def today_tab():
         pick_symptoms()
         return
 
-    st.subheader("Rate today’s symptoms")
+    st.subheader("Journal Symptoms",text_alignment="center")
 
     scores = {}
     for symptom in symptoms:
-        score = st.slider(symptom, 0, 10, 0)
-        scores[symptom] = score
-        st.caption(severity_label(score))
+        if symptom == "Fatigue":
+            scores[symptom] = fatigue()
+        elif symptom == "Bloating":
+            scores[symptom] = bloating()
+        elif symptom == "Sleep problems":
+            scores[symptom] = sleep()
+        elif symptom == "Back pain":
+            scores[symptom] = back_pain()
+        elif symptom == "Food cravings":
+            scores[symptom] = food_cravings()
+        elif symptom == "Cramps":
+            scores[symptom] = cramps()
+        elif symptom == "Heavy bleeding":
+            scores[symptom] = heavy_bleeding()
+        elif symptom == "Mood swings":
+            scores[symptom] = mood()
+        elif symptom == "Migraines":
+            scores[symptom] = migraine()
+        else:
+            score = st.slider(symptom, 0, 10, 0)
+            scores[symptom] = score
+            st.caption(severity_label(score))
 
     if st.button("Save Today"):
         save_daily_log(st.session_state.username, scores)
         st.success("Logged successfully")
+
+
 
 def metrics_tab():
     df = load_logs_df(st.session_state.username)
@@ -325,9 +529,9 @@ def landing_page():
     st.markdown(
           """
           <h1 style="
-          color: #007D8C; 
+          color: #EEDAFB; 
           text-align: center; 
-          font-family: 'Helvetica Neue', sans-serif; 
+          font-family: Generic Serif; 
           letter-spacing: 1px;
           font-weight: 700;
           margin-bottom: 0px;
@@ -336,7 +540,7 @@ def landing_page():
           </h1>
           <p style="
           text-align: center; 
-          color: #555555; 
+          color: #4D0D78; 
           font-size: 14px; 
           margin-top: -10px;
           margin-bottom: 25px;
@@ -347,8 +551,8 @@ def landing_page():
          unsafe_allow_html=True
      )
 
-    #st.divider()  
-    app = st.sidebar.selectbox("Menu",["📝 Journals","🧭 Metrics", "🧠Insights","✨ Ask Kyma"])
+    st.divider()  
+    app = st.sidebar.selectbox("Menu",["📝 Journals","🧭 Metrics", "🧠Insights","✨ Ask Kyma", "🌏 About","❌ Log Out"])
 
     if app == "📝 Journals":
         today_tab()
@@ -358,30 +562,68 @@ def landing_page():
         symptoms_insights()
         insights_tab()
     elif app == "✨ Ask Kyma":
-        # Initialize Parlant Session once
-        if "parlant_session" not in st.session_state:
-          with st.spinner("Initializing Kyma..."):
-            server, session = asyncio.run(initialize_parlant())
-            st.session_state.parlant_server = server
-            st.session_state.parlant_session = session
+        if "messages" not in st.session_state:
             st.session_state.messages = []
 
-        # Display chat history
-        for msg in st.session_state.messages:
-          st.chat_message(msg["role"]).write(msg["content"])
+        for message in st.session_state.messages:
+            with st.chat_message(message["role"]):
+                st.markdown(message["content"])
 
-        # Chat Input
-        if prompt := st.chat_input("How can I help?"):
-          st.session_state.messages.append({"role": "user", "content": prompt})
-          st.chat_message("user").write(prompt)
 
-          # Get Parlant Response
-          with st.chat_message("assistant"):
-            response_text = asyncio.run(get_response(st.session_state.parlant_session, prompt))
-            st.write(response_text)
-            st.session_state.messages.append({"role": "assistant", "content": response_text})
+        # ... (History initialization and display code) ...
+
+        if prompt := st.chat_input("✨ Ask Kyma",accept_file = True,):
+            user_input = prompt.text
+            st.session_state.messages.append({"role": "user", "content": user_input})
+            with st.chat_message("user"):
+                st.markdown(user_input)
+                # Optional: Handle uploaded files if any
+                if prompt.files:
+                    st.caption(f"📎 {len(prompt.files)} file(s) uploaded")
+
+
+            with st.chat_message("assistant",avatar = "👱🏽‍♀️"):
+                # Setup for streaming
+                streamer = TextIteratorStreamer(pipe.tokenizer, skip_prompt=True, skip_special_tokens=True)
         
+                # Prepare arguments
+                messages = st.session_state.messages # Use full history for context
+                generation_kwargs = dict(
+                    text_inputs=messages, 
+                    streamer=streamer,
+                    max_new_tokens=512,
+                    do_sample=True,
+                    temperature=0.7,
+                    top_p=0.9
+                )
 
+                # Run generation in a background thread to prevent UI blocking
+                thread = Thread(target=pipe, kwargs=generation_kwargs)
+                thread.start()
+
+                # Display the stream
+                full_response = st.write_stream(streamer)
+
+            st.session_state.messages.append({"role": "assistant", "content": full_response})
+
+    elif app == "🌏 About":
+        st.image("group_of_women.png")
+        st.caption ("_❤️AI-Driven Healthcare, Accessible and Affordable for Every lady_",text_alignment="center")
+        st.write("Every lady deserves access to quality healthcare, no matter where she lives. We're on a mission to make affordable, world-class care available to women & girls across Africa and beyond. It's time to prioritize women's health, globally.")
+        st.image("iron_lady.png")
+        st.caption ("_...built with 💜 4rm ZOLDAA_",text_alignment = "center")
+        st.write("Together, we can make women's health a priority, and ensure that every woman is empowered with the knowledge and resources she needs to thrive")
+
+        st.markdown("""
+                         ---
+                         📩 We would love to hear your thoughts (gilcare.com@gmail.com)
+                                          """)
+    elif app == "❌ Log Out":
+        st.session_state.logged_in = False
+        st.rerun()        
+
+if 'logged_in' not in st.session_state:
+        st.session_state.logged_in = False
 
 def main():
     if not st.session_state.logged_in:
@@ -393,3 +635,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
