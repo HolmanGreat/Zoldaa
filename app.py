@@ -11,7 +11,7 @@ from transformers import pipeline, TextIteratorStreamer
 
 
 
-st.set_page_config(page_title="Zoldaa") 
+st.set_page_config(page_title="Aurora") 
 st.logo("Screenshot 2026-03-02 205829.png", size = "large")
 
 
@@ -139,10 +139,10 @@ def login_signup_page():
     st.markdown(
           """
           <h1 style="color: #EEDAFB; text-align: center; font-family: Generic Serif; letter-spacing: 1px; font-weight: 700; margin-bottom: 0px;">
-           ZOLDAA
+           AURORA
           </h1>
           <p style="text-align: center; color: #4D0D78; font-size: 14px; margin-top: -10px; margin-bottom: 25px;">
-          Stand Tall & Thrive ✨
+          Come Alive ✨
          </p>
          """, 
          unsafe_allow_html=True
@@ -157,7 +157,7 @@ def login_signup_page():
         pw = st.text_input("Password", type="password", key="login_pw")
         
         # Passive Consent for UX
-        st.caption("By logging in, you agree to ZOLDAA's Terms and Medical Disclaimer.")
+        st.caption("By logging in, you agree to AURORA's Terms and Medical Disclaimer.")
 
         if st.button("Login"):
             if signups.find_one({"Name": user, "Password": pw}):
@@ -175,7 +175,7 @@ def login_signup_page():
         # Explicit Consent for Legal Compliance
         st.markdown("---")
         agree_terms = st.checkbox("*I agree to the Privacy Policy & Data Handling*")
-        agree_medical = st.checkbox("*I understand ZOLDAA does not provide medical diagnoses*")
+        agree_medical = st.checkbox("*I understand AURORA does not provide medical diagnoses*")
 
         if st.button("Create Account", disabled=not (agree_terms and agree_medical)):
             if signups.find_one({"Name": user}):
@@ -536,7 +536,7 @@ def landing_page():
           font-weight: 700;
           margin-bottom: 0px;
           ">
-           ZOLDAA
+           AURORA
           </h1>
           <p style="
           text-align: center; 
@@ -545,14 +545,14 @@ def landing_page():
           margin-top: -10px;
           margin-bottom: 25px;
           ">
-          Stand Tall & Thrive ✨
+          Come Alive! ✨
          </p>
          """, 
          unsafe_allow_html=True
      )
 
     st.divider()  
-    app = st.sidebar.selectbox("Menu",["📝 Journals","🧭 Metrics", "🧠Insights","✨ Ask Kyma", "🌏 About","❌ Log Out"])
+    app = st.sidebar.selectbox("Menu",["📝 Journals","🧭 Metrics", "🧠Insights","✨ Ask Aurora", "🌏 About","❌ Log Out"])
 
     if app == "📝 Journals":
         today_tab()
@@ -561,7 +561,7 @@ def landing_page():
     elif app == "🧠Insights":
         symptoms_insights()
         insights_tab()
-    elif app == "✨ Ask Kyma":
+    elif app == "✨ Ask Aurora":
         if "messages" not in st.session_state:
             st.session_state.messages = []
 
@@ -572,7 +572,7 @@ def landing_page():
 
         # ... (History initialization and display code) ...
 
-        if prompt := st.chat_input("✨ Ask Kyma",accept_file = True,):
+        if prompt := st.chat_input("✨ Ask Aurora",accept_file = True,):
             user_input = prompt.text
             st.session_state.messages.append({"role": "user", "content": user_input})
             with st.chat_message("user"):
@@ -611,12 +611,12 @@ def landing_page():
         st.caption ("_❤️AI-Driven Healthcare, Accessible and Affordable for Every lady_",text_alignment="center")
         st.write("Every lady deserves access to quality healthcare, no matter where she lives. We're on a mission to make affordable, world-class care available to women & girls across Africa and beyond. It's time to prioritize women's health, globally.")
         st.image("iron_lady.png")
-        st.caption ("_...built with 💜 4rm ZOLDAA_",text_alignment = "center")
+        st.caption ("_...built with 💜 4rm AURORA_",text_alignment = "center")
         st.write("Together, we can make women's health a priority, and ensure that every woman is empowered with the knowledge and resources she needs to thrive")
 
         st.markdown("""
                          ---
-                         📩 We would love to hear your thoughts (gilcare.com@gmail.com)
+                         📩 We would love to hear your thoughts (info@aurora.com)
                                           """)
     elif app == "❌ Log Out":
         st.session_state.logged_in = False
