@@ -1,3 +1,4 @@
+import streamlit as st
 from logs import save_daily_log
 
 st.title("Sortie")
