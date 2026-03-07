@@ -65,7 +65,6 @@ def detect_cycle_phase(cycle_day, cycle_length):
 
 
 # Function to determine current period cycle phase of user
-from db import profiles_collection
 
 
 def get_current_phase(user_id):
