@@ -1,5 +1,5 @@
 from db import logs_collection
-from phase_detection import get_current_phase
+from cycle_phase_detection import get_current_phase
 from profile_engine import update_user_profile
 from datetime import datetime
 
