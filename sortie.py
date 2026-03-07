@@ -1,4 +1,4 @@
-from logging_service import save_daily_log
+from logs import save_daily_log
 
 st.title("Sortie")
 
