@@ -310,7 +310,7 @@ def back_pain():
     )
     return back_pain_val
 
-def heavy_bleeding():
+"""def heavy_bleeding():
     with st.container():
         st.markdown('<p style = "text-align: center; font-size: 30px;">🩸</p>',unsafe_allow_html=True)
         st.markdown("How heavy is your bleeding now?", text_alignment="center",help="1 is light, 10 is very heavy")
@@ -321,9 +321,41 @@ def heavy_bleeding():
                value=1,
                key = "bleed_slider"
             )
+        return heavy_bleeding_val"""
+
+
+
+def heavy_bleeding():
+    with st.container():
+        st.markdown('<p style="text-align: center; font-size: 30px;">🩸</p>', unsafe_allow_html=True)
+        
+        # Every number now has an objective "anchor"
+        descriptions = {
+            1: "Spotting: Just a few drops.",
+            2: "Very Light: Product changed 1-2 times/day (mostly clean).",
+            3: "Light: Product changed 3 times/day (lightly soiled).",
+            4: "Light-Mod: Changing regular products every 6+ hours.",
+            5: "Moderate: Changing regular products every 4 hours.",
+            6: "Moderate-Heavy: Soaking a regular product every 3 hours.",
+            7: "Heavy: Soaking a 'Super' product every 2 hours.",
+            8: "Very Heavy: Soaking a 'Super' product every 1 hour.",
+            9: "Extreme: Changing products every 30-60 mins + large clots.",
+            10: "Danger Zone: Soaking through pads AND tampons simultaneously."
+        }
+        
+        heavy_bleeding_val = st.select_slider(
+               label="Select Flow Intensity",
+               options=list(descriptions.keys()),
+               help="Clinical heavy bleeding is typically 7 or higher."
+            )
+        
+        # Display the objective metric clearly under the slider
+        st.info(f"Status| {descriptions[heavy_bleeding_val]}")
+        
+        clots_button = st.toggle("Clots seen")
+        if clots_button:
+            st.write("Clots seen!")
         return heavy_bleeding_val
-
-
 
 
 # -------------------------------
