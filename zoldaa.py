@@ -310,7 +310,7 @@ def back_pain():
     )
     return back_pain_val
 
-'def heavy_bleeding():
+def heavy_bleeding():
     with st.container():
         st.markdown('<p style = "text-align: center; font-size: 30px;">🩸</p>',unsafe_allow_html=True)
         st.markdown("How heavy is your bleeding now?", text_alignment="center",help="1 is light, 10 is very heavy")
