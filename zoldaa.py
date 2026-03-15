@@ -149,18 +149,15 @@ def cycle_setup():
          "Do you know your average cycle length?",
          ["Yes", "No"]
           )
-
-    cycle_length = None
-
+    # Default to 28 days if user doesn't know cycle length, otherwise show user's input
     if know_cycle == "Yes":
-        cycle_length = st.number_input(
-        "Enter your average cycle length (days)",
-        min_value=20,
-        max_value=40,
-        value=28
-        )
-    if know_cycle == "No":
-        st.info("No problem! Auraly will estimate your cycle automatically after a few periods.")
+        # Save value directly to session state using the 'key' parameter
+        st.number_input(
+        "Average cycle length (days)",20,40,28, key = "temp_cycle_length")
+    else:
+        st.session_state.temp_cycle_length = 28
+        st.info("No problem! ✨Kyma will estimate your cycle automatically after a few periods.")
+        
 
     if st.button("Submit & Start"):
         st.session_state.show_cycle_modal = False
@@ -385,7 +382,7 @@ def heavy_bleeding():
 # SYMPTOM SETUP
 # -------------------------------
 # Use this function to allow user select or add custom symptoms, this function already pre-selects symptoms useful for insight
-def pick_symptoms1():
+def pick_symptoms():
     st.subheader("Select your symptoms")
     
     # List to store selected symptoms
