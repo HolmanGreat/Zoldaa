@@ -37,8 +37,13 @@ db_access = st.secrets.mongo_db_key
 client = MongoClient(db_access)  
 db = client["Sierra-Nevada"]
 
+
+# Create collections
 signups = db["SignUps"]
 period_symptoms = db["PeriodSymptoms"]
+users_collection = db["users"]
+logs_collection = db["cycle_logs"]
+profiles_collection = db["zoldaa_profiles"]
 
 
 @st.cache_resource
