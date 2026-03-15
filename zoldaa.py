@@ -140,6 +140,31 @@ def severity_label(score):
         return "🟡 Moderate"
     return "🔴 Severe"
 
+
+@st.dialog("Cycle Setup💭")
+def cycle_setup():
+    
+
+    know_cycle = st.radio(
+         "Do you know your average cycle length?",
+         ["Yes", "No"]
+          )
+
+    cycle_length = None
+
+    if know_cycle == "Yes":
+        cycle_length = st.number_input(
+        "Enter your average cycle length (days)",
+        min_value=20,
+        max_value=40,
+        value=28
+        )
+    if know_cycle == "No":
+        st.info("No problem! Auraly will estimate your cycle automatically after a few periods.")
+
+    if st.button("Submit & Start"):
+        st.session_state.show_cycle_modal = False
+        st.rerun()
 # -------------------------------
 # AUTH UI
 # ------------------------------
@@ -200,7 +225,11 @@ def login_signup_page():
                 st.session_state.username = user
                 st.session_state.need_to_enter_symptoms = True
                 st.success("Account created and consent recorded.")
+                st.session_state.show_cycle_modal = True
                 st.rerun()
+    if st.session_state.get("show_cycle_modal"):
+                cycle_setup()
+
 
 
 
