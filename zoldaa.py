@@ -75,7 +75,7 @@ DEFAULT_SYMPTOMS = [
     "Back pain", "Migraines", "Sleep problems",
     "Food cravings", "Heavy bleeding"
 ]
-
+PRE_SELECTED_SYMPTOMS = ["Stress_levels","Libido","Exhaustion"]
 # -------------------------------
 # DATABASE HELPERS
 # -------------------------------
