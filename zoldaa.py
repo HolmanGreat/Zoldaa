@@ -411,6 +411,8 @@ def pick_symptoms():
             custom_list.append(custom_symptom.strip().title())
             selected_defaults.extend(custom_list)  # Add custom symptoms to the selected list
             st.write("Selected Symptoms:", selected_defaults)
+            # Save to session state for the creator function to access
+            st.session_state.final_symptoms = selected_defaults
         save_symptom_library(
             st.session_state.username,
             selected_defaults,
