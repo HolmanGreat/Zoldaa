@@ -156,7 +156,7 @@ def cycle_setup():
         "Average cycle length (days)",20,40,28, key = "temp_cycle_length")
     else:
         st.session_state.temp_cycle_length = 28
-        st.info("No problem! ✨Kyma will estimate your cycle automatically after a few periods.")
+        st.info("No problem! ✨Zoldaa will estimate your cycle automatically after a few periods.")
         
 
     if st.button("Submit & Start"):
@@ -384,7 +384,7 @@ def heavy_bleeding():
 # Use this function to allow user select or add custom symptoms, this function already pre-selects symptoms useful for insight
 def pick_symptoms():
     st.subheader("Select your symptoms")
-    
+    st.caption("We've pre-selected a few key symptoms to help Zoldaa provide better insights.")
     # List to store selected symptoms
     selected_defaults = []
 
