@@ -77,17 +77,20 @@ DEFAULT_SYMPTOMS = [
 def get_user_doc(username):
     return period_symptoms.find_one({"ID": username}) or {}
 
-def save_symptom_library(username, default_symptoms, custom_symptoms):
+def save_symptom_library(username, default_symptoms, custom_symptoms, pre_selected_symptoms):
+    # Save only the individual lists in the database
     period_symptoms.update_one(
         {"ID": username},
         {
             "$set": {
                 "symptom_library.default": default_symptoms,
-                "symptom_library.custom": custom_symptoms
+                "symptom_library.custom": custom_symptoms,
+                "symptom_library.pre_selected": pre_selected_symptoms
             }
         },
         upsert=True
     )
+
 
 def get_all_symptoms(username):
     doc = get_user_doc(username)
@@ -361,17 +364,27 @@ def heavy_bleeding():
 # -------------------------------
 # SYMPTOM SETUP
 # -------------------------------
-def pick_symptoms():
+# Use this function to allow user select or add custom symptoms, this function already pre-selects symptoms useful for insight
+def pick_symptoms1():
     st.subheader("Select your symptoms")
-
+    
+    # List to store selected symptoms
     selected_defaults = []
+
+    # Create the columns layout
     cols = st.columns(3)
 
-    for i, symptom in enumerate(DEFAULT_SYMPTOMS):
-        with cols[i % 3]:
-            if st.checkbox(symptom):
-                selected_defaults.append(symptom)
+    # Iterate over both DEFAULT_SYMPTOMS and PRE_SELECTED_SYMPTOMS
+    all_symptoms = PRE_SELECTED_SYMPTOMS +  DEFAULT_SYMPTOMS # Combine both lists
 
+    for i, symptom in enumerate(all_symptoms):
+        with cols[i % 3]:
+            # Preselect symptoms from PRE_SELECTED_SYMPTOMS
+            is_preselected = symptom in PRE_SELECTED_SYMPTOMS
+            if st.checkbox(symptom, value=is_preselected):  # Preselect based on whether the symptom is in PRE_SELECTED_SYMPTOMS
+                selected_defaults.append(symptom)
+    
+    # Divider and custom symptom input field
     st.divider()
     custom_symptom = st.text_input("Add a custom symptom")
 
@@ -379,16 +392,19 @@ def pick_symptoms():
         custom_list = []
         if custom_symptom.strip():
             custom_list.append(custom_symptom.strip().title())
-
+            selected_defaults.extend(custom_list)  # Add custom symptoms to the selected list
+            st.write("Selected Symptoms:", selected_defaults)
         save_symptom_library(
             st.session_state.username,
             selected_defaults,
-            custom_list
+            custom_list,
+            pre_selected_symptoms
         )
 
         st.session_state.need_to_enter_symptoms = False
         st.success("Symptoms saved")
         st.rerun()
+
 
 # -------------------------------
 # TABS
