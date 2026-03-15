@@ -318,20 +318,6 @@ def back_pain():
     )
     return back_pain_val
 
-"""def heavy_bleeding():
-    with st.container():
-        st.markdown('<p style = "text-align: center; font-size: 30px;">🩸</p>',unsafe_allow_html=True)
-        st.markdown("How heavy is your bleeding now?", text_alignment="center",help="1 is light, 10 is very heavy")
-        # Return value of this widget
-        heavy_bleeding_val = st.select_slider(
-               label="Bleeds",
-               options=[1,2,3,4,5,6,7,8,9,10],
-               value=1,
-               key = "bleed_slider"
-            )
-        return heavy_bleeding_val"""
-
-
 
 def heavy_bleeding():
     with st.container():
