@@ -231,7 +231,7 @@ def login_signup_page():
                 st.session_state.logged_in = True
                 st.session_state.username = user
                 st.session_state.need_to_enter_symptoms = True
-                st.success("Account created and consent recorded.")
+                st.success("Account created.")
                 st.session_state.show_cycle_modal = True
                 
     if st.session_state.get("show_cycle_modal"):
