@@ -441,7 +441,7 @@ def pick_symptoms():
             st.session_state.username,
             selected_defaults,
             custom_list,
-            pre_selected_symptoms
+            is_preselected
         )
 
         st.session_state.need_to_enter_symptoms = False
