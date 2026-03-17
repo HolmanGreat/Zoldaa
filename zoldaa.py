@@ -160,8 +160,18 @@ def cycle_setup():
         
 
     if st.button("Submit & Start"):
-        st.session_state.show_cycle_modal = False
-        st.rerun()
+        try:
+            final_cycle_length = int(float(st.session_state.temp_cycle_length))
+            # Update MongoDB
+            signups.update_one(
+                        {"Name": st.session_state.username},
+                        {"$set": {"cycle_length": final_cycle_length}}
+            )
+            st.session_state.show_cycle_modal = False
+            st.success(f"Cycle set to {final_cycle_length} days!")
+            st.rerun()
+        except (ValueError, TypeError):
+            st.error("Invalid cycle length entered.")
 # -------------------------------
 # AUTH UI
 # ------------------------------
@@ -223,7 +233,7 @@ def login_signup_page():
                 st.session_state.need_to_enter_symptoms = True
                 st.success("Account created and consent recorded.")
                 st.session_state.show_cycle_modal = True
-                st.rerun()
+                
     if st.session_state.get("show_cycle_modal"):
                 cycle_setup()
 
