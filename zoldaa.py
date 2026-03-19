@@ -595,6 +595,28 @@ def symptoms_insights():
     else:
         st.warning("No logs available for this user.")
 
+# %%%%%%%%
+def show_cycle_ux():
+    user_profile = db.signups.find_one({"Name": st.session_state.username})
+
+    # 1. Get the current date and calculate the day
+    today_str = datetime.now().strftime("%Y-%m-%d")
+    last_period = "12/3/2026"
+    last_period_date = datetime.strptime(last_period, "%d/%m/%Y").date() #user_profile.get("last_period_start") # Fetched from DB
+    cycle_len = user_profile.get("cycle_length", 28)
+    
+    if last_period:
+        # Calculate Day
+        days_diff = (datetime.now().date() - datetime.strptime(last_period, "%Y-%m-%d").date()).days
+        current_day = (days_diff % cycle_len) + 1
+        
+        # 2. Update ONLY today's log entry in MongoDB
+        # This "stamps" the ML feature directly into the daily record
+        db.signups.update_one(
+            {"Name": st.session_state.username},
+            {"$set": {f"logs.{today_str}.day_in_cycle": current_day}}
+        )
+        st.write(last_period_date)
 
     
 # -------------------------------
@@ -635,7 +657,8 @@ def landing_page():
         metrics_tab()
     elif app == "🧠Insights":
         symptoms_insights()
-        insights_tab()
+        #insights_tab()
+        show_cycle_ux()
     elif app == "✨ Ask Kyma":
         if "messages" not in st.session_state:
             st.session_state.messages = []
