@@ -595,29 +595,56 @@ def symptoms_insights():
     else:
         st.warning("No logs available for this user.")
 
+
+# %%%%%%%% SNIPPETS FOR DISPLAYING PERIOD INSIGHTS
+def get_cycle_day(last_period_date, cycle_length):
+    today = datetime.now().date()
+    days_diff = (today - last_period_date).days
+    current_day = (days_diff % cycle_length) + 1
+    return current_day
+
+def get_cycle_phase(current_day, cycle_length):
+    if current_day <= 5:
+        return "Menstrual Phase"
+    elif current_day <= 13:
+        return "Follicular Phase"
+    elif current_day == 14:
+        return "Ovulation Phase"
+    else:
+        return "Luteal Phase"
+
+
 # %%%%%%%%
 def show_cycle_ux():
-    user_profile = db.signups.find_one({"Name": st.session_state.username})
+    # Retrieve user profile from the DB
+    user_profile = signups.find_one({"Name": st.session_state.username})
 
-    # 1. Get the current date and calculate the day
-    today_str = datetime.now().strftime("%Y-%m-%d")
-    last_period = "12/3/2026"
-    last_period_date = datetime.strptime(last_period, "%d/%m/%Y").date() #user_profile.get("last_period_start") # Fetched from DB
+    if not user_profile:
+        st.error("User not found")
+        return
+
+    # Retrieve the user's last period date and cycle length
+    last_period_date = user_profile.get("last_period_start")
     cycle_len = user_profile.get("cycle_length", 28)
-    
-    if last_period:
-        # Calculate Day
-        days_diff = (datetime.now().date() - datetime.strptime(last_period, "%Y-%m-%d").date()).days
-        current_day = (days_diff % cycle_len) + 1
-        
-        # 2. Update ONLY today's log entry in MongoDB
-        # This "stamps" the ML feature directly into the daily record
-        db.signups.update_one(
-            {"Name": st.session_state.username},
-            {"$set": {f"logs.{today_str}.day_in_cycle": current_day}}
-        )
-        st.write(last_period_date)
 
+    if not last_period_date:
+        st.warning("No period data available")
+        return
+
+    # Calculate the current day in the cycle
+    current_day = get_cycle_day(last_period_date, cycle_len)
+
+    # Calculate the current phase of the cycle
+    cycle_phase = get_cycle_phase(current_day, cycle_len)
+
+    # Log today's data
+    update_cycle_data(st.session_state.username, current_day, cycle_phase)
+
+    # Display the cycle day using st.metric
+    st.metric(label="Day in Cycle", value=f"Day {current_day}", delta=None)
+
+    # Display the cycle phase using st.metric
+    st.metric(label="Current Phase", value=cycle_phase, delta=None)
     
 # -------------------------------
 # MAIN APP
