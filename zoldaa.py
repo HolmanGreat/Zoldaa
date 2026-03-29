@@ -179,7 +179,10 @@ def cycle_setup():
             signups.update_one(
                         {"Name": st.session_state.username},
                         {"$set": {"cycle_length": final_cycle_length,
-                                 "period_duration": final_duration}}
+                                 "period_duration": final_duration,
+                                 "cycle_start_date": cycle_start_date,
+                                 "ask_lmp_date": ask_lmp_date
+                          }}
             )
             st.session_state.show_cycle_modal = False
             st.success(f"Cycle set to {final_cycle_length} days!")
