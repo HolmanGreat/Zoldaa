@@ -683,8 +683,7 @@ def landing_page():
     elif app == "🧭 Metrics":
         metrics_tab()
     elif app == "🧠Insights":
-        symptoms_insights()
-        #insights_tab()
+        #symptoms_insights()
         show_cycle_ux()
     elif app == "✨ Ask Kyma":
         if "messages" not in st.session_state:
