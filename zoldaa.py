@@ -180,7 +180,7 @@ def cycle_setup():
                         {"Name": st.session_state.username},
                         {"$set": {"cycle_length": final_cycle_length,
                                  "period_duration": final_duration,
-                                 "cycle_start_date": cycle_start_date,
+                                 "cycle_start_date": cycle_start,
                                  "ask_lmp_date": ask_lmp_date
                           }}
             )
