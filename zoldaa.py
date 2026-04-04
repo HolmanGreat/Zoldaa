@@ -141,55 +141,7 @@ def severity_label(score):
     return "🔴 Severe"
 
 
-@st.dialog("Cycle Setup💭")
-def cycle_setup():
-    cycle_start_date = None
-    ask_lmp_date = None
-            
-    know_cycle = st.radio(
-         "Do you know your average cycle length?",
-         ["Yes", "No"]
-          )
-    # Default to 28 days if user doesn't know cycle length, otherwise show user's input
-    if know_cycle == "Yes":
-        # Save value directly to session state using the 'key' parameter
-        st.number_input(
-        "Average cycle length (days)",20,40,28, key = "temp_cycle_length")
-        st.number_input("Average period duration (days)", 2, 10, 5, key="temp_period_duration")
-        # Asks if user currently on their period
-        cycle_start_question = st.radio("Are you currently on your period?", ["Yes","No"])
-        # Ask when period commenced if positive
-        if cycle_start_question == "Yes":
-            cycle_start_date = st.date_input("When did your period commence?", key = "cycle_start_date")
-            st.session_state.cycle_start_date
-        else:
-            ask_lmp_date = st.date_input("When was your last period?", key = "ask_lmp_date")
-            st.session_state.ask_lmp_date
-    else:
-        st.session_state.temp_cycle_length = 28
-        st.session_state.temp_period_duration = 5 # Default fallback
-        st.info("No worries! ✨Zoldaa will start with a standard 28-day baseline and adjust it to fit you perfectly.")
 
-        
-
-    if st.button("Submit & Start"):
-        try:
-            final_cycle_length = int(float(st.session_state.temp_cycle_length))
-            final_duration = int(st.session_state.temp_period_duration)
-            # Update MongoDB
-            signups.update_one(
-                        {"Name": st.session_state.username},
-                        {"$set": {"cycle_length": final_cycle_length,
-                                 "period_duration": final_duration,
-                                 "cycle_start_date": cycle_start_date,
-                                 "ask_lmp_date": ask_lmp_date
-                          }}
-            )
-            st.session_state.show_cycle_modal = False
-            st.success(f"Cycle set to {final_cycle_length} days!")
-            st.rerun()
-        except (ValueError, TypeError):
-            st.error("Invalid cycle length entered.")
 # -------------------------------
 # AUTH UI
 # ------------------------------
@@ -255,6 +207,56 @@ def login_signup_page():
     if st.session_state.get("show_cycle_modal"):
                 cycle_setup()
 
+
+@st.dialog("Cycle Setup💭")
+def cycle_setup():
+    cycle_start_date = None
+    ask_lmp_date = None
+            
+    know_cycle = st.radio(
+         "Do you know your average cycle length?",
+         ["Yes", "No"]
+          )
+    # Default to 28 days if user doesn't know cycle length, otherwise show user's input
+    if know_cycle == "Yes":
+        # Save value directly to session state using the 'key' parameter
+        st.number_input(
+        "Average cycle length (days)",20,40,28, key = "temp_cycle_length")
+        st.number_input("Average period duration (days)", 2, 10, 5, key="temp_period_duration")
+        # Asks if user currently on their period
+        cycle_start_question = st.radio("Are you currently on your period?", ["Yes","No"])
+        # Ask when period commenced if positive
+        if cycle_start_question == "Yes":
+            cycle_start_date = st.date_input("When did your period commence?", key = "cycle_start_date")
+            st.session_state.cycle_start_date
+        else:
+            ask_lmp_date = st.date_input("When was your last period?", key = "ask_lmp_date")
+            st.session_state.ask_lmp_date
+    else:
+        st.session_state.temp_cycle_length = 28
+        st.session_state.temp_period_duration = 5 # Default fallback
+        st.info("No worries! ✨Zoldaa will start with a standard 28-day baseline and adjust it to fit you perfectly.")
+
+        
+
+    if st.button("Submit & Start"):
+        try:
+            final_cycle_length = int(float(st.session_state.temp_cycle_length))
+            final_duration = int(st.session_state.temp_period_duration)
+            # Update MongoDB
+            signups.update_one(
+                        {"Name": st.session_state.username},
+                        {"$set": {"cycle_length": final_cycle_length,
+                                 "period_duration": final_duration,
+                                 "cycle_start_date": cycle_start_date,
+                                 "ask_lmp_date": ask_lmp_date
+                          }}
+            )
+            st.session_state.show_cycle_modal = False
+            st.success(f"Cycle set to {final_cycle_length} days!")
+            st.rerun()
+        except (ValueError, TypeError):
+            st.error("Invalid cycle length entered.")
 
 
 
