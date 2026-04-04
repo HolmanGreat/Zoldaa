@@ -598,6 +598,21 @@ def symptoms_insights():
     else:
         st.warning("No logs available for this user.")
 
+# %%% UPDATE TO DISPLAY CYCLE PHASE & DATE
+def update_cycle_data(username, current_day, cycle_phase):
+    today_str = datetime.now().strftime("%Y-%m-%d")
+
+    signups.update_one(
+        {"Name": username},
+        {
+            "$set": {
+                f"logs.{today_str}.day_in_cycle": current_day,
+                f"logs.{today_str}.phase": cycle_phase,
+                f"logs.{today_str}.updated_at": datetime.now()
+            }
+        },
+        upsert=True  # ensures logs field is created if it doesn't exist
+    )
 
 # %%%%%%%% SNIPPETS FOR DISPLAYING PERIOD INSIGHTS
 def get_cycle_day(last_period_date, cycle_length):
