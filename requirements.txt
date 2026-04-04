@@ -6,3 +6,4 @@ parlant[litellm]
 pymongo
 plotly
 transformers>=4.35.0
+torchvision
