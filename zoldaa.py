@@ -143,8 +143,9 @@ def severity_label(score):
 
 @st.dialog("Cycle Setup💭")
 def cycle_setup():
-    
-
+    cycle_start_date = None
+    ask_lmp_date = None
+            
     know_cycle = st.radio(
          "Do you know your average cycle length?",
          ["Yes", "No"]
