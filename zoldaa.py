@@ -159,10 +159,10 @@ def cycle_setup():
         cycle_start_question = st.radio("Are you currently on your period?", ["Yes","No"])
         # Ask when period commenced if positive
         if cycle_start_question == "Yes":
-            cycle_start = st.date_input("When did your period commence?", key = "cycle_start_date")
+            cycle_start_date = st.date_input("When did your period commence?", key = "cycle_start_date")
             st.session_state.cycle_start_date
         else:
-            ask_lmp = st.date_input("When was your last period?", key = "ask_lmp_date")
+            ask_lmp_date = st.date_input("When was your last period?", key = "ask_lmp_date")
             st.session_state.ask_lmp_date
     else:
         st.session_state.temp_cycle_length = 28
@@ -180,7 +180,7 @@ def cycle_setup():
                         {"Name": st.session_state.username},
                         {"$set": {"cycle_length": final_cycle_length,
                                  "period_duration": final_duration,
-                                 "cycle_start_date": cycle_start,
+                                 "cycle_start_date": cycle_start_date,
                                  "ask_lmp_date": ask_lmp_date
                           }}
             )
