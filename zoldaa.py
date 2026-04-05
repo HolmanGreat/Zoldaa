@@ -41,6 +41,7 @@ db = client["Sierra-Nevada"]
 # Create collections
 signups = db["SignUps"]
 period_symptoms = db["PeriodSymptoms"]
+cycle_setup_collection = db["CycleSetup"]
 users_collection = db["users"]
 logs_collection = db["cycle_logs"]
 profiles_collection = db["zoldaa_profiles"]
@@ -244,7 +245,7 @@ def cycle_setup():
             final_cycle_length = int(float(st.session_state.temp_cycle_length))
             final_duration = int(st.session_state.temp_period_duration)
             # Update MongoDB
-            signups.update_one(
+            cycle_setup_collection.insert_one({"Name": st.session_state.username},
                         
                         {"$set": {"cycle_length": final_cycle_length,
                                  "period_duration": final_duration,
