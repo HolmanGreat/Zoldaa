@@ -43,7 +43,7 @@ signups = db["SignUps"]
 period_symptoms = db["PeriodSymptoms"]
 cycle_setup_collection = db["CycleSetup"]
 users_collection = db["users"]
-logs_collection = db["cycle_logs"]
+cycle_logs = db["cycle_logs"]
 profiles_collection = db["zoldaa_profiles"]
 
 
