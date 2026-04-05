@@ -297,11 +297,7 @@ def cycle_setup():
         except (ValueError, TypeError):
             st.error("Invalid cycle length entered.")
 
-        st.markdown('<p style="text-align: center; font-size: 30px;">🟡 Moderate</p>', unsafe_allow_html=True)
-    else:
-        st.markdown('<p style="text-align: center; font-size: 50px;">🔋</p>', unsafe_allow_html=True)
-
-
+        
 def fatigue():
     fatigue_emoji_placeholder = st.empty()
     st.markdown("Your Energy Levels At The Moment?",text_alignment="center")
