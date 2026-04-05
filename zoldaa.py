@@ -217,70 +217,86 @@ def cycle_setup():
     know_cycle = st.radio(
          "Do you know your average cycle length?",
          ["Yes", "No"]
-          )
+    )
+
     # Default to 28 days if user doesn't know cycle length, otherwise show user's input
     if know_cycle == "Yes":
         # Save value directly to session state using the 'key' parameter
         st.number_input(
-        "Average cycle length (days)",20,40,28, key = "temp_cycle_length")
+            "Average cycle length (days)", 20, 40, 28, key="temp_cycle_length"
+        )
         st.number_input("Average period duration (days)", 2, 10, 5, key="temp_period_duration")
+
         # Asks if user currently on their period
-        cycle_start_question = st.radio("Are you currently on your period?", ["Yes","No"])
+        cycle_start_question = st.radio("Are you currently on your period?", ["Yes", "No"])
+
         # Ask when period commenced if positive
         if cycle_start_question == "Yes":
-            cycle_start_date = st.date_input("When did your period commence?", key = "cycle_start_date")
-            st.session_state.cycle_start_date
+            cycle_start_date = st.date_input("When did your period commence?", key="cycle_start_date")
         else:
-            ask_lmp_date = st.date_input("When was your last period?", key = "ask_lmp_date")
-            st.session_state.ask_lmp_date
+            ask_lmp_date = st.date_input("When was your last period?", key="ask_lmp_date")
     else:
         st.session_state.temp_cycle_length = 28
-        st.session_state.temp_period_duration = 5 # Default fallback
+        st.session_state.temp_period_duration = 5  # Default fallback
         st.info("No worries! ✨Zoldaa will start with a standard 28-day baseline and adjust it to fit you perfectly.")
 
-    cycle_start_date = st.session_state.get("cycle_start_date")
-    ask_lmp_date = st.session_state.get("ask_lmp_date")
+    # Ensure session state values are retrieved correctly
+    cycle_start_date = st.session_state.get("cycle_start_date", None)
+    ask_lmp_date = st.session_state.get("ask_lmp_date", None)
 
     if cycle_start_date:
-                cycle_start_date = datetime.combine(cycle_start_date, datetime.min.time())
+        cycle_start_date = datetime.combine(cycle_start_date, datetime.min.time())
 
     if ask_lmp_date:
-                ask_lmp_date = datetime.combine(ask_lmp_date, datetime.min.time())    
+        ask_lmp_date = datetime.combine(ask_lmp_date, datetime.min.time())
 
+    # Handle the form submission
     if st.button("Submit & Start"):
         try:
-            final_cycle_length = int(float(st.session_state.temp_cycle_length))
+            # Ensure the cycle length is valid before converting
+            temp_cycle_length = st.session_state.get("temp_cycle_length")
+            if temp_cycle_length is None or not isinstance(temp_cycle_length, (int, float)):
+                st.error("Invalid cycle length entered.")
+                return  # Exit the function if invalid value is found
+
+            final_cycle_length = int(float(temp_cycle_length))
             final_duration = int(st.session_state.temp_period_duration)
-            # Update MongoDB
-            cycle_setup_collection.update_one({"Name": st.session_state.username},
-                        
-                        {"$set": {"cycle_length": final_cycle_length,
-                                 "period_duration": final_duration,
-                                 "cycle_start_date": cycle_start_date,
-                                 "ask_lmp_date": ask_lmp_date
-                          }},
-                          upsert = True
+
+            # Update MongoDB with cycle data
+            cycle_setup_collection.update_one(
+                {"Name": st.session_state.username},
+                {
+                    "$set": {
+                        "cycle_length": final_cycle_length,
+                        "period_duration": final_duration,
+                        "cycle_start_date": cycle_start_date,
+                        "ask_lmp_date": ask_lmp_date
+                    }
+                },
+                upsert=True
             )
-            cycle_data.update_one({"$set": {"cycle_length": final_cycle_length,
-                                           "period_duration": final_duration,
-                                           "cycle_start_date": cycle_start_date,
-                                           "ask_lmp_date": ask_lmp_date}
-                                  },
-                                  upsert =True
-                                 )
+
+            # Update the cycle data collection with the same values
+            cycle_data.update_one(
+                {"Name": st.session_state.username},
+                {
+                    "$set": {
+                        "cycle_length": final_cycle_length,
+                        "period_duration": final_duration,
+                        "cycle_start_date": cycle_start_date,
+                        "ask_lmp_date": ask_lmp_date
+                    }
+                },
+                upsert=True
+            )
+
             st.session_state.show_cycle_modal = False
             st.success(f"Cycle set to {final_cycle_length} days!")
-            st.rerun()
+            st.rerun()  # Re-run the app to refresh the UI
+
         except (ValueError, TypeError):
             st.error("Invalid cycle length entered.")
 
-
-
-def energy_levels(score):
-    if score <= 3:
-        # Using a span with font-size to enlarge the emoji
-        st.markdown('<p style="text-align: center; font-size: 50px;">🪫</p>', unsafe_allow_html=True)
-    elif score <= 6:
         st.markdown('<p style="text-align: center; font-size: 30px;">🟡 Moderate</p>', unsafe_allow_html=True)
     else:
         st.markdown('<p style="text-align: center; font-size: 50px;">🔋</p>', unsafe_allow_html=True)
