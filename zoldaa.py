@@ -278,7 +278,7 @@ def cycle_setup():
 
             # Update the cycle data collection with the same values
             cycle_data.update_one(
-                {"Name": st.session_state.username},
+                {"ID": st.session_state.username},
                 {
                     "$set": {
                         "cycle_length": final_cycle_length,
