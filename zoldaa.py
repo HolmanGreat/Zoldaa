@@ -261,6 +261,13 @@ def cycle_setup():
                           }},
                           upsert = True
             )
+            cycle_data.update_one({"$set": {"cycle_length": final_cycle_length,
+                                           "period_duration": final_duration,
+                                           "cycle_start_date": cycle_start_date,
+                                           "ask_lmp_date": ask_lmp_date}
+                                  },
+                                  upsert =True
+                                 )
             st.session_state.show_cycle_modal = False
             st.success(f"Cycle set to {final_cycle_length} days!")
             st.rerun()
@@ -647,7 +654,7 @@ def get_cycle_phase(current_day, cycle_length):
 # %%%%%%%%
 def show_cycle_ux():
     # Retrieve user profile from the DB
-    user_profile = cycle_data.find_one({"Name": st.session_state.username})
+    user_profile = cycle_data.find_one({"ID": st.session_state.username})
 
     if not user_profile:
         st.error("User not found")
