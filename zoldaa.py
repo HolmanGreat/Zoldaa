@@ -81,7 +81,7 @@ PRE_SELECTED_SYMPTOMS = ["Stress_levels","Libido","Exhaustion"]
 # DATABASE HELPERS
 # -------------------------------
 def get_user_doc(username):
-    return period_symptoms.find_one({"ID": username}) or {}
+    return cycle_data.find_one({"ID": username}) or {}
 
 def save_symptom_library(username, default_symptoms, custom_symptoms, pre_selected_symptoms):
     # Save only the individual lists in the database
@@ -569,7 +569,7 @@ def filter_logs_by_date(logs, date_range):
 def symptoms_insights():
     """Function to display symptom logs and generate insights."""
     # Access the user data
-    user_data = period_symptoms.find_one({"ID": st.session_state.username})
+    user_data = cycle_data.find_one({"ID": st.session_state.username})
 
     # Ensure data exists
     if user_data and 'logs' in user_data:
@@ -647,7 +647,7 @@ def get_cycle_phase(current_day, cycle_length):
 # %%%%%%%%
 def show_cycle_ux():
     # Retrieve user profile from the DB
-    user_profile = signups.find_one({"Name": st.session_state.username})
+    user_profile = cycle_data.find_one({"Name": st.session_state.username})
 
     if not user_profile:
         st.error("User not found")
