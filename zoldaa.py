@@ -238,7 +238,14 @@ def cycle_setup():
         st.session_state.temp_period_duration = 5 # Default fallback
         st.info("No worries! ✨Zoldaa will start with a standard 28-day baseline and adjust it to fit you perfectly.")
 
-        
+    cycle_start_date = st.session_state.get("cycle_start_date")
+    ask_lmp_date = st.session_state.get("ask_lmp_date")
+
+    if cycle_start_date:
+                cycle_start_date = datetime.combine(cycle_start_date, datetime.min.time())
+
+    if ask_lmp_date:
+                ask_lmp_date = datetime.combine(ask_lmp_date, datetime.min.time())    
 
     if st.button("Submit & Start"):
         try:
