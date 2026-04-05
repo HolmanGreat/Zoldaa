@@ -664,25 +664,45 @@ def show_cycle_ux():
     last_period_date = user_profile.get("last_period_start")
     cycle_len = user_profile.get("cycle_length", 28)
 
+    # If no last period date, show a dialog for input and a custom message until it's entered
     if not last_period_date:
-        st.warning("No period data available")
-        return
+        st.warning("Please enter your last period start date to proceed.")
+        
+        # Show dialog to request user's last menstrual period if missing
+        with st.dialog("Please enter your last period start date"):
+            last_period_date_input = st.date_input("When did your last period start?")
+            if st.button("Submit"):
+                # Save the input to the DB
+                last_period_date = last_period_date_input
+                cycle_data.update_one(
+                    {"ID": st.session_state.username},
+                    {"$set": {"last_period_start": last_period_date}},
+                    upsert=True  # Insert the field if it doesn't exist
+                )
+                st.success(f"Last period date saved: {last_period_date}")
+                st.session_state.show_cycle_ux = True
+                st.rerun()  # Re-run the UX to refresh with the new data
+                return
 
-    # Calculate the current day in the cycle
-    current_day = get_cycle_day(last_period_date, cycle_len)
+    # If there's a valid last period date, proceed with the cycle calculation
+    if last_period_date:
+        # Calculate the current day in the cycle
+        current_day = get_cycle_day(last_period_date, cycle_len)
 
-    # Calculate the current phase of the cycle
-    cycle_phase = get_cycle_phase(current_day, cycle_len)
+        # Calculate the current phase of the cycle
+        cycle_phase = get_cycle_phase(current_day, cycle_len)
 
-    # Log today's data
-    update_cycle_data(st.session_state.username, current_day, cycle_phase)
+        # Log today's data
+        update_cycle_data(st.session_state.username, current_day, cycle_phase)
 
-    # Display the cycle day using st.metric
-    st.metric(label="Day in Cycle", value=f"Day {current_day}", delta=None)
+        # Display the cycle day using st.metric
+        st.metric(label="Day in Cycle", value=f"Day {current_day}", delta=None)
 
-    # Display the cycle phase using st.metric
-    st.metric(label="Current Phase", value=cycle_phase, delta=None)
-    
+        # Display the cycle phase using st.metric
+        st.metric(label="Current Phase", value=cycle_phase, delta=None)
+
+
+
 # -------------------------------
 # MAIN APP
 # -------------------------------
