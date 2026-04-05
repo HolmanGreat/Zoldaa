@@ -42,8 +42,8 @@ db = client["Sierra-Nevada"]
 signups = db["SignUps"]
 period_symptoms = db["PeriodSymptoms"]
 cycle_setup_collection = db["CycleSetup"]
-users_collection = db["users"]
-cycle_logs = db["cycle_logs"]
+cycle_data = db["Cycle_Data"]
+cycle_logs = db["Cycle_Logs"]
 profiles_collection = db["zoldaa_profiles"]
 
 
@@ -105,7 +105,7 @@ def get_all_symptoms(username):
 
 def save_daily_log(username, symptom_scores):
     today = date.today().isoformat()
-    period_symptoms.update_one(
+    cycle_data.update_one(
         {"ID": username},
         {"$set": {f"logs.{today}.symptoms": symptom_scores}},
         upsert=True
@@ -614,7 +614,7 @@ def symptoms_insights():
 def update_cycle_data(username, current_day, cycle_phase):
     today_str = datetime.now().strftime("%Y-%m-%d")
 
-    signups.update_one(
+    cycle_data.update_one(
         {"Name": username},
         {
             "$set": {
