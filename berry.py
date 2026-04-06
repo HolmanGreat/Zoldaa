@@ -108,9 +108,13 @@ def get_all_symptoms(username):
 
 def save_daily_log(username, symptom_scores):
     today = date.today().isoformat()
+
     cycle_data.update_one(
         {"ID": username},
-        {"$set": {f"logs.{today}.symptoms": symptom_scores}},
+        {
+            "$set": {f"logs.{today}.symptoms": symptom_scores},
+            "$setOnInsert": {"ID": username}
+        },
         upsert=True
     )
 
@@ -501,6 +505,7 @@ def pick_symptoms():
 # -------------------------------
 # TABS
 # -------------------------------
+
 def today_tab():
     symptoms = get_all_symptoms(st.session_state.username)
 
@@ -509,9 +514,10 @@ def today_tab():
         pick_symptoms()
         return
 
-    st.subheader("Journal Symptoms",text_alignment="center")
+    st.subheader("Journal Symptoms", divider="rainbow")
 
     scores = {}
+
     for symptom in symptoms:
         if symptom == "Fatigue":
             scores[symptom] = fatigue()
