@@ -701,7 +701,7 @@ def show_cycle_ux():
 
     if not last_period_date:
         st.warning("Please enter your last period start date to proceed.")
-        last_period_dialog()
+        cycle_setup()
         return
 
     # Ensure correct type (Mongo may return datetime)
