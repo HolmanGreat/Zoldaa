@@ -659,7 +659,7 @@ def update_cycle_data(username, current_day, cycle_phase):
     today_str = datetime.now().strftime("%Y-%m-%d")
 
     cycle_data.update_one(
-        {"Name": username},
+        {"ID": username},
         {
             "$set": {
                 f"logs.{today_str}.day_in_cycle": current_day,
