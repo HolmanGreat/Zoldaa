@@ -81,7 +81,8 @@ PRE_SELECTED_SYMPTOMS = ["Stress_levels","Libido","Exhaustion"]
 # DATABASE HELPERS
 # -------------------------------
 def get_user_doc(username):
-    return period_symptoms.find_one({"ID": username}) or {}
+    return cycle_data.find_one({"ID": username}) or {}
+
 
 def save_symptom_library(username, default_symptoms, custom_symptoms, pre_selected_symptoms):
     # Save only the individual lists in the database
@@ -116,8 +117,14 @@ def load_logs_df(username):
     logs = doc.get("logs", {})
 
     rows = []
+
     for log_date, entry in logs.items():
-        for symptom, score in entry["symptoms"].items():
+        symptoms = entry.get("symptoms", {})
+
+        for symptom, score in symptoms.items():
+            if score is None:
+                continue  # 🔥 DROP nulls early
+
             rows.append({
                 "date": log_date,
                 "symptom": symptom,
@@ -128,7 +135,13 @@ def load_logs_df(username):
         return pd.DataFrame()
 
     df = pd.DataFrame(rows)
-    df["date"] = pd.to_datetime(df["date"])
+
+    # Clean types
+    df["date"] = pd.to_datetime(df["date"], errors="coerce")
+    df["score"] = pd.to_numeric(df["score"], errors="coerce")
+
+    df = df.dropna(subset=["date", "score"])
+
     return df
 
 # -------------------------------
@@ -525,8 +538,6 @@ def today_tab():
         save_daily_log(st.session_state.username, scores)
         st.success("Logged successfully")
 
-
-
 def metrics_tab():
     df = load_logs_df(st.session_state.username)
 
@@ -534,11 +545,17 @@ def metrics_tab():
         st.info("No data yet")
         return
 
-    symptom = st.selectbox("Select symptom", df["symptom"].unique())
-    filtered = df[df["symptom"] == symptom]
-    #with st.expander("Symptoms at a glance", expanded=True):
-        #st.line_chart(filtered.set_index("date")["score"])
-    st.bar_chart(df.groupby("symptom")["score"].mean())
+    symptom = st.selectbox("Select symptom", sorted(df["symptom"].unique()))
+
+    filtered = df[df["symptom"] == symptom].sort_values("date")
+
+    if filtered["date"].nunique() == 1:
+        # 🔥 Single day → bar chart
+        st.bar_chart(filtered.set_index("symptom")["score"])
+    else:
+        # 🔥 Multi-day → line chart
+        st.line_chart(filtered.set_index("date")["score"])
+
 
 def insights_tab():
     df = load_logs_df(st.session_state.username)
