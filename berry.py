@@ -81,7 +81,7 @@ PRE_SELECTED_SYMPTOMS = ["Stress_levels","Libido","Exhaustion"]
 # DATABASE HELPERS
 # -------------------------------
 def get_user_doc(username):
-    return cycle_data.find_one({"ID": username}) or {}
+    return period_symptoms.find_one({"ID": username}) or {}
 
 def get_symptom_doc(username):
     return period_symptoms.find_one({"ID": username}) or {}
