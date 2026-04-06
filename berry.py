@@ -80,8 +80,8 @@ PRE_SELECTED_SYMPTOMS = ["Stress_levels","Libido","Exhaustion"]
 # -------------------------------
 # DATABASE HELPERS
 # -------------------------------
-def get_user_doc(username):
-    return period_symptoms.find_one({"ID": username}) or {}
+def get_cycle_doc(username):
+    return cycle_data.find_one({"ID": username}) or {}
 
 def get_symptom_doc(username):
     return period_symptoms.find_one({"ID": username}) or {}
@@ -102,7 +102,7 @@ def save_symptom_library(username, default_symptoms, custom_symptoms, pre_select
 
 
 def get_all_symptoms(username):
-    doc = get_user_doc(username)
+    doc = get_symptom_doc(username)
     lib = doc.get("symptom_library", {})
     return sorted(set(lib.get("default", []) + lib.get("custom", [])))
 
@@ -119,7 +119,7 @@ def save_daily_log(username, symptom_scores):
     )
 
 def load_logs_df(username):
-    doc = get_user_doc(username)
+    doc = get_cycle_doc(username)
     logs = doc.get("logs", {})
 
     rows = []
