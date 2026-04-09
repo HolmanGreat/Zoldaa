@@ -5,6 +5,7 @@ import torch
 import streamlit as st
 from datetime import date
 from datetime import datetime, timedelta
+import numpy
 from pymongo import MongoClient
 from threading import Thread
 from transformers import pipeline, TextIteratorStreamer
@@ -670,112 +671,117 @@ def update_cycle_data(username, current_day, cycle_phase):
         upsert=True  # ensures logs field is created if it doesn't exist
     )
 
-# %%%%%%%% SNIPPETS FOR DISPLAYING PERIOD INSIGHTS
-def get_cycle_day(last_period_date, cycle_length):
-    today = datetime.now().date()
-    days_diff = (today - last_period_date).days
-    current_day = (days_diff % cycle_length) + 1
-    return current_day
 
-def get_cycle_phase(current_day, cycle_length):
-    if current_day <= 5:
-        return "Menstrual Phase"
-    elif current_day <= 13:
-        return "Follicular Phase"
-    elif current_day == 14:
-        return "Ovulation Phase"
+
+
+# -------------------------------
+# Phase Calculation (Dynamic)
+# -------------------------------
+def calculate_cycle_phase(cycle_day, cycle_length):
+    ovulation_day = cycle_length - 14
+
+    if cycle_day <= 5:
+        return "Menstrual 🩸"
+    elif cycle_day < ovulation_day:
+        return "Follicular 🌱"
+    elif cycle_day == ovulation_day:
+        return "Ovulation 🥚"
     else:
-        return "Luteal Phase"
+        return "Luteal 🌙"
 
 
-# %%%%%%%%
-def show_cycle_ux():
-    user_profile = cycle_data.find_one({"ID": st.session_state.username})
+# -------------------------------
+# Confidence Calculation
+# -------------------------------
+def calculate_prediction_confidence(user_data):
+    """
+    Uses historical cycle lengths if available.
+    If not, fallback to default confidence.
+    """
+    history = user_data.get("cycle_history", [])  # optional field
 
-    if not user_profile:
-        st.error("User not found")
-        return
+    if len(history) < 3:
+        return "Low"
 
-    last_period_date = user_profile.get("last_period_start")
-    cycle_len = user_profile.get("cycle_length", 28)
+    std_dev = np.std(history)
 
-    if not last_period_date:
-        st.warning("Please enter your last period start date to proceed.")
-        
-
-    # Ensure correct type (Mongo may return datetime)
-    if isinstance(last_period_date, datetime):
-        last_period_date = last_period_date.date()
-
-    current_day = get_cycle_day(last_period_date, cycle_len)
-    cycle_phase = get_cycle_phase(current_day, cycle_len)
-
-    update_cycle_data(st.session_state.username, current_day, cycle_phase)
-
-    st.metric(label="Day in Cycle", value=f"Day {current_day}")
-    st.metric(label="Current Phase", value=cycle_phase)
+    if std_dev <= 1:
+        return "High"
+    elif std_dev <= 3:
+        return "Medium"
+    else:
+        return "Low"
 
 
-# Function to calculate the cycle phase
-def calculate_cycle_phase(cycle_start_date, cycle_length, current_date):
-    cycle_day = (current_date - cycle_start_date).days % cycle_length
-    phases = {
-        "Follicular": (1, 14),
-        "Ovulation": (14, 17),
-        "Luteal": (17, 28)
-    }
-    
-    for phase, (start_day, end_day) in phases.items():
-        if start_day <= cycle_day < end_day:
-            return cycle_day + 1, f"Day {cycle_day + 1} - {phase} Phase"
-    return cycle_day + 1, f"Day {cycle_day + 1} - Unknown Phase"
-
-# Function to calculate the days to next period
-def days_to_next_period(cycle_start_date, cycle_length, current_date):
-    next_period = cycle_start_date + timedelta(days=cycle_length)
-    days_left = (next_period - current_date).days
-    return days_left
-
-# Main function to display metrics
 def display_menstrual_cycle_metrics():
-    # Get user data from MongoDB
-    user_data = cycle_data.find_one({"ID": st.session_state.username})
-    
-    if user_data:
-                # Extract necessary information from user data
-                cycle_start_date = user_data.get("cycle_start_date")  # No need for .get() on datetime
-                cycle_length = user_data.get("cycle_length", 28)
-    
-    if cycle_start_date:
-                # If cycle_start_date is already a datetime object, no need to parse it
-                if isinstance(cycle_start_date, datetime):
-                            pass  # It’s already a datetime object, no need to convert it
-                elif isinstance(cycle_start_date, str):  
-                            # In case it’s still a string
-                            cycle_start_date = datetime.fromisoformat(cycle_start_date[:-1])
-                else:
-                            st.warning("Cycle start date is in an unexpected format!")
-                            return
-    else:
-        st.warning("Cycle start date is missing!")
+    if "username" not in st.session_state or not st.session_state.username:
+        st.warning("User not logged in.")
         return
-    
-    # Get today's date
-    current_date = datetime.now()
 
-    # Calculate cycle day and phase
-    cycle_day, cycle_phase = calculate_cycle_phase(cycle_start_date, cycle_length, current_date)
     
-    # Calculate days to next period
-    days_left = days_to_next_period(cycle_start_date, cycle_length, current_date)
-    
-    # Display the metrics on Streamlit
-    st.title(f"{st.session_state.username}'s Menstrual Cycle Overview")
 
-    st.metric("Current Cycle Day", f"Day {cycle_day}", delta=None)
-    st.metric("Cycle Phase", cycle_phase, delta=None)
-    st.metric("Days to Next Period", f"{days_left} days", delta=None)
-    
+    user_data = cycle_data.find_one({"ID": st.session_state.username})
+
+    if not user_data:
+        st.error("User data not found.")
+        return
+
+    cycle_start_date = user_data.get("cycle_start_date")
+    cycle_length = user_data.get("cycle_length", 28)
+
+    if not cycle_start_date:
+        st.warning("Missing cycle start date.")
+        return
+
+    # -------------------------------
+    # Calculations
+    # -------------------------------
+    today = datetime.now()
+    days_since_start = (today - cycle_start_date).days
+    cycle_day = (days_since_start % cycle_length) + 1
+
+    phase = calculate_cycle_phase(cycle_day, cycle_length)
+
+    next_period_date = cycle_start_date + timedelta(days=cycle_length)
+    days_left = (next_period_date - today).days
+    days_left = max(0, days_left)
+
+    confidence = calculate_prediction_confidence(user_data)
+
+    # -------------------------------
+    # UI Styling (Color Coding)
+    # -------------------------------
+    phase_colors = {
+        "Menstrual 🩸": "#FF6B6B",
+        "Follicular 🌱": "#4CAF50",
+        "Ovulation 🥚": "#FFC107",
+        "Luteal 🌙": "#6C63FF"
+    }
+
+    phase_color = phase_colors.get(phase, "#999")
+
+    # -------------------------------
+    # Sleek Layout
+    # -------------------------------
+    st.markdown("### 🧠 Cycle Insights")
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric("Cycle Day", f"Day {cycle_day}")
+
+    col2.markdown(
+        f"""
+        <div style='text-align:center'>
+            <p style='margin-bottom:5px;'>Phase</p>
+            <h4 style='color:{phase_color};'>{phase}</h4>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    col3.metric("Next Period", f"{days_left} days")
+
+    col4.metric("Prediction Strength", confidence)
 
 
 
