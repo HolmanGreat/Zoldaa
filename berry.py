@@ -775,8 +775,7 @@ def display_menstrual_cycle_metrics():
     st.metric("Current Cycle Day", f"Day {cycle_day}", delta=None)
     st.metric("Cycle Phase", cycle_phase, delta=None)
     st.metric("Days to Next Period", f"{days_left} days", delta=None)
-    else:
-        st.warning(f"No data found for user")
+    
 
 
 
