@@ -742,30 +742,38 @@ def display_menstrual_cycle_metrics():
     user_data = cycle_data.find_one({"ID": st.session_state.username})
     
     if user_data:
-        # Extract necessary information from user data
-        cycle_start_date = user_data.get("cycle_start_date", {}).get("$date")
-        cycle_length = user_data.get("cycle_length", 28)
-        if cycle_start_date:
+    # Extract necessary information from user data
+    cycle_start_date = user_data.get("cycle_start_date")  # No need for .get() on datetime
+    cycle_length = user_data.get("cycle_length", 28)
+    
+    if cycle_start_date:
+        # If cycle_start_date is already a datetime object, no need to parse it
+        if isinstance(cycle_start_date, datetime):
+            pass  # It’s already a datetime object, no need to convert it
+        elif isinstance(cycle_start_date, str):  # In case it’s still a string
             cycle_start_date = datetime.fromisoformat(cycle_start_date[:-1])
         else:
-            st.warning("Cycle start date is missing!")
+            st.warning("Cycle start date is in an unexpected format!")
             return
-        
-        # Get today's date
-        current_date = datetime.now()
+    else:
+        st.warning("Cycle start date is missing!")
+        return
+    
+    # Get today's date
+    current_date = datetime.now()
 
-        # Calculate cycle day and phase
-        cycle_day, cycle_phase = calculate_cycle_phase(cycle_start_date, cycle_length, current_date)
-        
-        # Calculate days to next period
-        days_left = days_to_next_period(cycle_start_date, cycle_length, current_date)
-        
-        # Display the metrics on Streamlit
-        st.title("Menstrual Cycle Overview")
+    # Calculate cycle day and phase
+    cycle_day, cycle_phase = calculate_cycle_phase(cycle_start_date, cycle_length, current_date)
+    
+    # Calculate days to next period
+    days_left = days_to_next_period(cycle_start_date, cycle_length, current_date)
+    
+    # Display the metrics on Streamlit
+    st.title(f"{st.session_state.username}'s Menstrual Cycle Overview")
 
-        st.metric("Current Cycle Day", f"Day {cycle_day}", delta=None)
-        st.metric("Cycle Phase", cycle_phase, delta=None)
-        st.metric("Days to Next Period", f"{days_left} days", delta=None)
+    st.metric("Current Cycle Day", f"Day {cycle_day}", delta=None)
+    st.metric("Cycle Phase", cycle_phase, delta=None)
+    st.metric("Days to Next Period", f"{days_left} days", delta=None)
     else:
         st.warning(f"No data found for user")
 
