@@ -80,7 +80,10 @@ PRE_SELECTED_SYMPTOMS = ["Stress_levels","Libido","Exhaustion"]
 # -------------------------------
 # DATABASE HELPERS
 # -------------------------------
-def get_user_doc(username):
+def get_cycle_doc(username):
+    return cycle_data.find_one({"ID": username}) or {}
+
+def get_symptom_doc(username):
     return period_symptoms.find_one({"ID": username}) or {}
 
 def save_symptom_library(username, default_symptoms, custom_symptoms, pre_selected_symptoms):
@@ -99,25 +102,35 @@ def save_symptom_library(username, default_symptoms, custom_symptoms, pre_select
 
 
 def get_all_symptoms(username):
-    doc = get_user_doc(username)
+    doc = get_symptom_doc(username)
     lib = doc.get("symptom_library", {})
     return sorted(set(lib.get("default", []) + lib.get("custom", [])))
 
 def save_daily_log(username, symptom_scores):
     today = date.today().isoformat()
+
     cycle_data.update_one(
         {"ID": username},
-        {"$set": {f"logs.{today}.symptoms": symptom_scores}},
+        {
+            "$set": {f"logs.{today}.symptoms": symptom_scores},
+            "$setOnInsert": {"ID": username}
+        },
         upsert=True
     )
 
 def load_logs_df(username):
-    doc = get_user_doc(username)
+    doc = get_cycle_doc(username)
     logs = doc.get("logs", {})
 
     rows = []
+
     for log_date, entry in logs.items():
-        for symptom, score in entry["symptoms"].items():
+        symptoms = entry.get("symptoms", {})
+
+        for symptom, score in symptoms.items():
+            if score is None:
+                continue  # 🔥 DROP nulls early
+
             rows.append({
                 "date": log_date,
                 "symptom": symptom,
@@ -128,7 +141,13 @@ def load_logs_df(username):
         return pd.DataFrame()
 
     df = pd.DataFrame(rows)
-    df["date"] = pd.to_datetime(df["date"])
+
+    # Clean types
+    df["date"] = pd.to_datetime(df["date"], errors="coerce")
+    df["score"] = pd.to_numeric(df["score"], errors="coerce")
+
+    df = df.dropna(subset=["date", "score"])
+
     return df
 
 # -------------------------------
@@ -486,6 +505,7 @@ def pick_symptoms():
 # -------------------------------
 # TABS
 # -------------------------------
+
 def today_tab():
     symptoms = get_all_symptoms(st.session_state.username)
 
@@ -494,9 +514,10 @@ def today_tab():
         pick_symptoms()
         return
 
-    st.subheader("Journal Symptoms",text_alignment="center")
+    st.subheader("Journal Symptoms", divider="rainbow")
 
     scores = {}
+
     for symptom in symptoms:
         if symptom == "Fatigue":
             scores[symptom] = fatigue()
@@ -525,8 +546,6 @@ def today_tab():
         save_daily_log(st.session_state.username, scores)
         st.success("Logged successfully")
 
-
-
 def metrics_tab():
     df = load_logs_df(st.session_state.username)
 
@@ -534,11 +553,17 @@ def metrics_tab():
         st.info("No data yet")
         return
 
-    symptom = st.selectbox("Select symptom", df["symptom"].unique())
-    filtered = df[df["symptom"] == symptom]
-    #with st.expander("Symptoms at a glance", expanded=True):
-        #st.line_chart(filtered.set_index("date")["score"])
-    st.bar_chart(df.groupby("symptom")["score"].mean())
+    symptom = st.selectbox("Select symptom", sorted(df["symptom"].unique()))
+
+    filtered = df[df["symptom"] == symptom].sort_values("date")
+
+    if filtered["date"].nunique() == 1:
+        # 🔥 Single day → bar chart
+        st.bar_chart(filtered.set_index("symptom")["score"])
+    else:
+        # 🔥 Multi-day → line chart
+        st.line_chart(filtered.set_index("date")["score"])
+
 
 def insights_tab():
     df = load_logs_df(st.session_state.username)
@@ -634,7 +659,7 @@ def update_cycle_data(username, current_day, cycle_phase):
     today_str = datetime.now().strftime("%Y-%m-%d")
 
     cycle_data.update_one(
-        {"Name": username},
+        {"ID": username},
         {
             "$set": {
                 f"logs.{today_str}.day_in_cycle": current_day,
@@ -665,53 +690,92 @@ def get_cycle_phase(current_day, cycle_length):
 
 # %%%%%%%%
 def show_cycle_ux():
-    # Retrieve user profile from the DB
     user_profile = cycle_data.find_one({"ID": st.session_state.username})
 
     if not user_profile:
         st.error("User not found")
         return
 
-    # Retrieve the user's last period date and cycle length
     last_period_date = user_profile.get("last_period_start")
     cycle_len = user_profile.get("cycle_length", 28)
 
-    # If no last period date, show a dialog for input and a custom message until it's entered
     if not last_period_date:
         st.warning("Please enter your last period start date to proceed.")
         
-        # Show dialog to request user's last menstrual period if missing
-        with st.dialog("Please enter your last period start date"):
-            last_period_date_input = st.date_input("When did your last period start?")
-            if st.button("Submit"):
-                # Save the input to the DB
-                last_period_date = last_period_date_input
-                cycle_data.update_one(
-                    {"ID": st.session_state.username},
-                    {"$set": {"last_period_start": last_period_date}},
-                    upsert=True  # Insert the field if it doesn't exist
-                )
-                st.success(f"Last period date saved: {last_period_date}")
-                st.session_state.show_cycle_ux = True
-                st.rerun()  # Re-run the UX to refresh with the new data
-                return
 
-    # If there's a valid last period date, proceed with the cycle calculation
-    if last_period_date:
-        # Calculate the current day in the cycle
-        current_day = get_cycle_day(last_period_date, cycle_len)
+    # Ensure correct type (Mongo may return datetime)
+    if isinstance(last_period_date, datetime):
+        last_period_date = last_period_date.date()
 
-        # Calculate the current phase of the cycle
-        cycle_phase = get_cycle_phase(current_day, cycle_len)
+    current_day = get_cycle_day(last_period_date, cycle_len)
+    cycle_phase = get_cycle_phase(current_day, cycle_len)
 
-        # Log today's data
-        update_cycle_data(st.session_state.username, current_day, cycle_phase)
+    update_cycle_data(st.session_state.username, current_day, cycle_phase)
 
-        # Display the cycle day using st.metric
-        st.metric(label="Day in Cycle", value=f"Day {current_day}", delta=None)
+    st.metric(label="Day in Cycle", value=f"Day {current_day}")
+    st.metric(label="Current Phase", value=cycle_phase)
 
-        # Display the cycle phase using st.metric
-        st.metric(label="Current Phase", value=cycle_phase, delta=None)
+
+# Function to calculate the cycle phase
+def calculate_cycle_phase(cycle_start_date, cycle_length, current_date):
+    cycle_day = (current_date - cycle_start_date).days % cycle_length
+    phases = {
+        "Follicular": (1, 14),
+        "Ovulation": (14, 17),
+        "Luteal": (17, 28)
+    }
+    
+    for phase, (start_day, end_day) in phases.items():
+        if start_day <= cycle_day < end_day:
+            return cycle_day + 1, f"Day {cycle_day + 1} - {phase} Phase"
+    return cycle_day + 1, f"Day {cycle_day + 1} - Unknown Phase"
+
+# Function to calculate the days to next period
+def days_to_next_period(cycle_start_date, cycle_length, current_date):
+    next_period = cycle_start_date + timedelta(days=cycle_length)
+    days_left = (next_period - current_date).days
+    return days_left
+
+# Main function to display metrics
+def display_menstrual_cycle_metrics():
+    # Get user data from MongoDB
+    user_data = cycle_data.find_one({"ID": st.session_state.username})
+    
+    if user_data:
+                # Extract necessary information from user data
+                cycle_start_date = user_data.get("cycle_start_date")  # No need for .get() on datetime
+                cycle_length = user_data.get("cycle_length", 28)
+    
+    if cycle_start_date:
+                # If cycle_start_date is already a datetime object, no need to parse it
+                if isinstance(cycle_start_date, datetime):
+                            pass  # It’s already a datetime object, no need to convert it
+                elif isinstance(cycle_start_date, str):  
+                            # In case it’s still a string
+                            cycle_start_date = datetime.fromisoformat(cycle_start_date[:-1])
+                else:
+                            st.warning("Cycle start date is in an unexpected format!")
+                            return
+    else:
+        st.warning("Cycle start date is missing!")
+        return
+    
+    # Get today's date
+    current_date = datetime.now()
+
+    # Calculate cycle day and phase
+    cycle_day, cycle_phase = calculate_cycle_phase(cycle_start_date, cycle_length, current_date)
+    
+    # Calculate days to next period
+    days_left = days_to_next_period(cycle_start_date, cycle_length, current_date)
+    
+    # Display the metrics on Streamlit
+    st.title(f"{st.session_state.username}'s Menstrual Cycle Overview")
+
+    st.metric("Current Cycle Day", f"Day {cycle_day}", delta=None)
+    st.metric("Cycle Phase", cycle_phase, delta=None)
+    st.metric("Days to Next Period", f"{days_left} days", delta=None)
+    
 
 
 
@@ -753,7 +817,7 @@ def landing_page():
         metrics_tab()
     elif app == "🧠Insights":
         #symptoms_insights()
-        show_cycle_ux()
+        display_menstrual_cycle_metrics()
     elif app == "✨ Ask Kyma":
         if "messages" not in st.session_state:
             st.session_state.messages = []
@@ -828,5 +892,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
