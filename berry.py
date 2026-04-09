@@ -716,6 +716,61 @@ def show_cycle_ux():
     st.metric(label="Current Phase", value=cycle_phase)
 
 
+# Function to calculate the cycle phase
+def calculate_cycle_phase(cycle_start_date, cycle_length, current_date):
+    cycle_day = (current_date - cycle_start_date).days % cycle_length
+    phases = {
+        "Follicular": (1, 14),
+        "Ovulation": (14, 17),
+        "Luteal": (17, 28)
+    }
+    
+    for phase, (start_day, end_day) in phases.items():
+        if start_day <= cycle_day < end_day:
+            return cycle_day + 1, f"Day {cycle_day + 1} - {phase} Phase"
+    return cycle_day + 1, f"Day {cycle_day + 1} - Unknown Phase"
+
+# Function to calculate the days to next period
+def days_to_next_period(cycle_start_date, cycle_length, current_date):
+    next_period = cycle_start_date + timedelta(days=cycle_length)
+    days_left = (next_period - current_date).days
+    return days_left
+
+# Main function to display metrics
+def display_menstrual_cycle_metrics():
+    # Get user data from MongoDB
+    user_data = cycle_data.find_one({"ID": st.session_state.username})
+    
+    if user_data:
+        # Extract necessary information from user data
+        cycle_start_date = user_data.get("cycle_start_date", {}).get("$date")
+        cycle_length = user_data.get("cycle_length", 28)
+        if cycle_start_date:
+            cycle_start_date = datetime.fromisoformat(cycle_start_date[:-1])
+        else:
+            st.warning("Cycle start date is missing!")
+            return
+        
+        # Get today's date
+        current_date = datetime.now()
+
+        # Calculate cycle day and phase
+        cycle_day, cycle_phase = calculate_cycle_phase(cycle_start_date, cycle_length, current_date)
+        
+        # Calculate days to next period
+        days_left = days_to_next_period(cycle_start_date, cycle_length, current_date)
+        
+        # Display the metrics on Streamlit
+        st.title("Menstrual Cycle Overview")
+
+        st.metric("Current Cycle Day", f"Day {cycle_day}", delta=None)
+        st.metric("Cycle Phase", cycle_phase, delta=None)
+        st.metric("Days to Next Period", f"{days_left} days", delta=None)
+    else:
+        st.warning(f"No data found for user")
+
+
+
 # -------------------------------
 # MAIN APP
 # -------------------------------
@@ -754,7 +809,7 @@ def landing_page():
         metrics_tab()
     elif app == "🧠Insights":
         #symptoms_insights()
-        show_cycle_ux()
+        display_menstrual_cycle_metrics()
     elif app == "✨ Ask Kyma":
         if "messages" not in st.session_state:
             st.session_state.messages = []
