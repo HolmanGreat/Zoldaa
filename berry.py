@@ -742,19 +742,20 @@ def display_menstrual_cycle_metrics():
     user_data = cycle_data.find_one({"ID": st.session_state.username})
     
     if user_data:
-    # Extract necessary information from user data
-    cycle_start_date = user_data.get("cycle_start_date")  # No need for .get() on datetime
-    cycle_length = user_data.get("cycle_length", 28)
+                # Extract necessary information from user data
+                cycle_start_date = user_data.get("cycle_start_date")  # No need for .get() on datetime
+                cycle_length = user_data.get("cycle_length", 28)
     
     if cycle_start_date:
-        # If cycle_start_date is already a datetime object, no need to parse it
-        if isinstance(cycle_start_date, datetime):
-            pass  # It’s already a datetime object, no need to convert it
-        elif isinstance(cycle_start_date, str):  # In case it’s still a string
-            cycle_start_date = datetime.fromisoformat(cycle_start_date[:-1])
-        else:
-            st.warning("Cycle start date is in an unexpected format!")
-            return
+                # If cycle_start_date is already a datetime object, no need to parse it
+                if isinstance(cycle_start_date, datetime):
+                            pass  # It’s already a datetime object, no need to convert it
+                elif isinstance(cycle_start_date, str):  
+                            # In case it’s still a string
+                            cycle_start_date = datetime.fromisoformat(cycle_start_date[:-1])
+                else:
+                            st.warning("Cycle start date is in an unexpected format!")
+                            return
     else:
         st.warning("Cycle start date is missing!")
         return
