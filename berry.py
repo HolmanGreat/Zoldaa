@@ -781,7 +781,7 @@ def display_menstrual_cycle_metrics():
 
     col3.metric("Next Period", f"{days_left} days")
 
-    col4.metric("Confidence", confidence)
+    col4.metric("Prediction Strength", strength)
 
 
 
