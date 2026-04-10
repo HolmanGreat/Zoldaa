@@ -786,6 +786,7 @@ def display_menstrual_cycle_metrics():
     col3.metric("Next Period", formatted_next_period, border=True)
 
     col4.metric("Prediction Strength", confidence, border=True)
+    st.write("Next Period Raw:", next_period_date)
 
 # -------------------------------
 # MAIN APP
