@@ -516,7 +516,7 @@ def today_tab():
         pick_symptoms()
         return
 
-    st.subheader("Journal Symptoms", divider="rainbow")
+    st.subheader("Journal Symptoms", divider="violet")
 
     scores = {}
 
