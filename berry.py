@@ -508,7 +508,7 @@ def pick_symptoms():
 # -------------------------------
 
 def today_tab():
-    st.video("")
+    st.video("animation.mp4", loop = True, autoplay = True, muted = True)
     symptoms = get_all_symptoms(st.session_state.username)
 
     if not symptoms:
