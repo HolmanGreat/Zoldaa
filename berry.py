@@ -776,7 +776,7 @@ def display_menstrual_cycle_metrics():
             <h4 style='color:{phase_color};'>{phase}</h4>
         </div>
         """,
-        unsafe_allow_html=True, border = True
+        unsafe_allow_html=True
     )
 
     col3.metric("Next Period", f"{days_left} days", border = True)
