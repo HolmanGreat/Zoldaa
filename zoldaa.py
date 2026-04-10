@@ -719,8 +719,6 @@ def display_menstrual_cycle_metrics():
         st.warning("User not logged in.")
         return
 
-    
-
     user_data = cycle_data.find_one({"ID": st.session_state.username})
 
     if not user_data:
@@ -738,14 +736,18 @@ def display_menstrual_cycle_metrics():
     # Calculations
     # -------------------------------
     today = datetime.now()
+
     days_since_start = (today - cycle_start_date).days
     cycle_day = (days_since_start % cycle_length) + 1
 
     phase = calculate_cycle_phase(cycle_day, cycle_length)
 
-    next_period_date = cycle_start_date + timedelta(days=cycle_length)
-    days_left = (next_period_date - today).days
-    days_left = max(0, days_left)
+    # ✅ FIX: calculate NEXT upcoming period properly
+    cycles_passed = days_since_start // cycle_length
+    next_period_date = cycle_start_date + timedelta(days=(cycles_passed + 1) * cycle_length)
+
+    # ✅ Format as readable date
+    formatted_next_period = next_period_date.strftime("%b %d, %Y")
 
     confidence = calculate_prediction_confidence(user_data)
 
@@ -768,7 +770,7 @@ def display_menstrual_cycle_metrics():
 
     col1, col2, col3, col4 = st.columns(4)
 
-    col1.metric("Cycle Day", f"Day {cycle_day}", border = True)
+    col1.metric("Cycle Day", f"Day {cycle_day}", border=True)
 
     col2.markdown(
         f"""
@@ -780,10 +782,11 @@ def display_menstrual_cycle_metrics():
         unsafe_allow_html=True
     )
 
-    col3.metric("Next Period", f"{days_left} days", border = True)
-
-    col4.metric("Prediction Strength", confidence, border = True)
-
+    
+    
+    col3.metric("Next Period",f"{next_period_date.strftime('%b')} {next_period_date.day}",border=True)
+    
+    col4.metric("Prediction Strength", confidence, border=True)
 
 
 # -------------------------------
