@@ -508,6 +508,7 @@ def pick_symptoms():
 # -------------------------------
 
 def today_tab():
+    st.video("")
     symptoms = get_all_symptoms(st.session_state.username)
 
     if not symptoms:
