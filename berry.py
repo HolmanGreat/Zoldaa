@@ -767,7 +767,7 @@ def display_menstrual_cycle_metrics():
 
     col1, col2, col3, col4 = st.columns(4)
 
-    col1.metric("Cycle Day", f"Day {cycle_day}")
+    col1.metric("Cycle Day", f"Day {cycle_day}", border = True)
 
     col2.markdown(
         f"""
@@ -776,12 +776,12 @@ def display_menstrual_cycle_metrics():
             <h4 style='color:{phase_color};'>{phase}</h4>
         </div>
         """,
-        unsafe_allow_html=True
+        unsafe_allow_html=True, border = True
     )
 
-    col3.metric("Next Period", f"{days_left} days")
+    col3.metric("Next Period", f"{days_left} days", border = True)
 
-    col4.metric("Prediction Strength", confidence)
+    col4.metric("Prediction Strength", confidence, border = True)
 
 
 
