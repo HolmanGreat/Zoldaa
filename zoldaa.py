@@ -508,6 +508,7 @@ def pick_symptoms():
 # -------------------------------
 
 def today_tab():
+    st.image("animation.gif")
     symptoms = get_all_symptoms(st.session_state.username)
 
     if not symptoms:
@@ -515,7 +516,7 @@ def today_tab():
         pick_symptoms()
         return
 
-    st.subheader("Journal Symptoms", divider="rainbow")
+    st.subheader("Journal Symptoms", divider="violet")
 
     scores = {}
 
@@ -763,11 +764,11 @@ def display_menstrual_cycle_metrics():
     # -------------------------------
     # Sleek Layout
     # -------------------------------
-    st.markdown("### 🧠 Cycle Insights")
+    st.markdown("### Cycle Insights")
 
     col1, col2, col3, col4 = st.columns(4)
 
-    col1.metric("Cycle Day", f"Day {cycle_day}")
+    col1.metric("Cycle Day", f"Day {cycle_day}", border = True)
 
     col2.markdown(
         f"""
@@ -779,9 +780,9 @@ def display_menstrual_cycle_metrics():
         unsafe_allow_html=True
     )
 
-    col3.metric("Next Period", f"{days_left} days")
+    col3.metric("Next Period", f"{days_left} days", border = True)
 
-    col4.metric("Prediction Strength", confidence)
+    col4.metric("Prediction Strength", confidence, border = True)
 
 
 
@@ -815,13 +816,13 @@ def landing_page():
      )
 
     st.divider()  
-    app = st.sidebar.selectbox("Menu",["📝 Journals","🧭 Metrics", "🧠Insights","✨ Ask Kyma", "🌏 About","❌ Log Out"])
+    app = st.sidebar.selectbox("Menu",["📝 Journals","🧭 Metrics", "🔍Insights","✨ Ask Kyma", "🌏 About","❌ Log Out"])
 
     if app == "📝 Journals":
         today_tab()
     elif app == "🧭 Metrics":
         metrics_tab()
-    elif app == "🧠Insights":
+    elif app == "🔍Insights":
         #symptoms_insights()
         display_menstrual_cycle_metrics()
     elif app == "✨ Ask Kyma":
