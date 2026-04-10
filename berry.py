@@ -763,7 +763,7 @@ def display_menstrual_cycle_metrics():
     # -------------------------------
     # Sleek Layout
     # -------------------------------
-    st.markdown("### 🧠 Cycle Insights")
+    st.markdown("### Cycle Insights")
 
     col1, col2, col3, col4 = st.columns(4)
 
@@ -815,13 +815,13 @@ def landing_page():
      )
 
     st.divider()  
-    app = st.sidebar.selectbox("Menu",["📝 Journals","🧭 Metrics", "🧠Insights","✨ Ask Kyma", "🌏 About","❌ Log Out"])
+    app = st.sidebar.selectbox("Menu",["📝 Journals","🧭 Metrics", "🔍Insights","✨ Ask Kyma", "🌏 About","❌ Log Out"])
 
     if app == "📝 Journals":
         today_tab()
     elif app == "🧭 Metrics":
         metrics_tab()
-    elif app == "🧠Insights":
+    elif app == "🔍Insights":
         #symptoms_insights()
         display_menstrual_cycle_metrics()
     elif app == "✨ Ask Kyma":
