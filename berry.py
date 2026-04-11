@@ -827,8 +827,8 @@ def landing_page():
     elif app == "🧭 Metrics":
         metrics_tab()
     elif app == "🔍Insights":
-        #symptoms_insights()
         display_menstrual_cycle_metrics()
+        insights_tab()
     elif app == "✨ Ask Kyma":
         if "messages" not in st.session_state:
             st.session_state.messages = []
