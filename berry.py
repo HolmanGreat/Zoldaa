@@ -585,7 +585,7 @@ def insights_tab():
 
     # AI narrative (optional but powerful)
     narrative = generate_narrative(pipe, insights, cycle_day, phase)
-    st.markdown(narrative)
+    st.info(narrative)
 
 def filter_logs_by_date(logs, date_range):
     """Filter logs based on the selected date range."""
