@@ -508,6 +508,7 @@ def pick_symptoms():
 # -------------------------------
 
 def today_tab():
+    st.subheader("Journal Symptoms", divider="violet", text_alignment = "center")
     st.image("animation.gif")
     symptoms = get_all_symptoms(st.session_state.username)
 
@@ -516,8 +517,7 @@ def today_tab():
         pick_symptoms()
         return
 
-    st.subheader("Journal Symptoms", divider="violet")
-
+    
     scores = {}
 
     for symptom in symptoms:
