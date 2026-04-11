@@ -6,7 +6,7 @@ import streamlit as st
 import torch
 from datetime import date
 from datetime import datetime, timedelta
-from insights import generate_user_insights, generate_narrative, clean_narrative
+from insights import generate_user_insights, generate_narrative
 from pymongo import MongoClient
 from threading import Thread
 from transformers import pipeline, TextIteratorStreamer
