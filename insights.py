@@ -85,7 +85,11 @@ def generate_user_insights(df, user_data):
 # Narrative Layer (LLM-ready)
 # -------------------------------
 def generate_narrative(pipe, insights, cycle_day, phase):
-    prompt = f""" User cycle day: {cycle_day} 
-             Phase: {phase} Insights: 
-             {insights} Write a short, empathetic summary (2-3 sentences). """ 
+    prompt = f""" 
+    User cycle day: {cycle_day} 
+    Phase: {phase} 
+    Insights: {insights} 
+    
+    Write a short, empathetic summary (2-3 sentences). 
+    """ 
     result = pipe(prompt, max_new_tokens=120) return result[0]["generated_text"]
