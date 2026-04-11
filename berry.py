@@ -575,7 +575,7 @@ def insights_tab():
         st.info("No insights yet")
         return
 
-    st.subheader("Insights")
+    #st.subheader("Insights")
 
     insights, cycle_day, phase = generate_user_insights(df, user_data)
 
