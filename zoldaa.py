@@ -821,16 +821,16 @@ def landing_page():
      )
 
     st.divider()  
-    app = st.sidebar.selectbox("Menu",["📝 Journals","🧭 Metrics", "🔍Insights","✨ Ask Kyma", "🌏 About","❌ Log Out"])
+    app = st.sidebar.selectbox("Menu",["📝 Journals","🧬 Care Suite", "🔍Insights","✨ Ask Kyma", "🌏 About","❌ Log Out"])
 
     if app == "📝 Journals":
         today_tab()
-    elif app == "🧭 Metrics":
+    elif app == "🧬 Care Suite":
         #metrics_tab()
-        symptoms_insights()
         st.link_button("Contact A Doctor", "https://www.mydocng.com/")
     elif app == "🔍Insights":
         display_menstrual_cycle_metrics()
+        symptoms_insights()
         insights_tab()
     elif app == "✨ Ask Kyma":
         if "messages" not in st.session_state:
