@@ -827,6 +827,7 @@ def landing_page():
         today_tab()
     elif app == "🧬 Care Suite":
         #metrics_tab()
+        st.image("doctor.png", caption = "Wellness is her superpower. We’re just here to help you unlock it")
         st.link_button("Contact A Doctor", "https://www.mydocng.com/")
     elif app == "🔍Insights":
         display_menstrual_cycle_metrics()
