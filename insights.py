@@ -93,4 +93,5 @@ def generate_narrative(pipe, insights, cycle_day, phase):
     Write a short, empathetic summary (2-3 sentences). 
     """ 
     result = pipe(prompt, max_new_tokens=120) 
-    return result[0]["generated_text"]
+    response = result[0]["generated_text"].split("Your task")[0]
+    return response.strip()
