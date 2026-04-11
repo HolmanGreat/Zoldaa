@@ -577,7 +577,7 @@ def insights_tab():
         st.info("No insights yet")
         return
 
-    #st.subheader("Insights")
+    
 
     insights, cycle_day, phase = generate_user_insights(df, user_data)
 
@@ -587,7 +587,7 @@ def insights_tab():
 
     # AI narrative (optional but powerful)
     narrative = generate_narrative(pipe, insights, cycle_day, phase)
-    #st.info(narrative)
+    st.info(narrative)
 
 
 def filter_logs_by_date(logs, date_range):
