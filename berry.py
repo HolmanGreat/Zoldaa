@@ -2,8 +2,8 @@ import asyncio
 import numpy
 import pandas as pd
 import plotly.express as px
-import streamlit as st
 import torch
+import streamlit as st
 from datetime import date
 from datetime import datetime, timedelta
 from insights import generate_user_insights, generate_narrative
@@ -509,7 +509,9 @@ def pick_symptoms():
 # -------------------------------
 
 def today_tab():
-    st.image("animation.gif")
+    st.subheader("Journal Symptoms", text_alignment = "center")
+    #st.image("period.png", width = "stretch")
+    st.image("purple_period.png", width = "stretch")
     symptoms = get_all_symptoms(st.session_state.username)
 
     if not symptoms:
@@ -517,8 +519,7 @@ def today_tab():
         pick_symptoms()
         return
 
-    st.subheader("Journal Symptoms", divider="violet")
-
+    
     scores = {}
 
     for symptom in symptoms:
@@ -567,6 +568,7 @@ def metrics_tab():
         # 🔥 Multi-day → line chart
         st.line_chart(filtered.set_index("date")["score"])
 
+
 def insights_tab():
     df = load_logs_df(st.session_state.username)
     user_data = cycle_data.find_one({"ID": st.session_state.username})
@@ -586,6 +588,7 @@ def insights_tab():
     # AI narrative (optional but powerful)
     narrative = generate_narrative(pipe, insights, cycle_day, phase)
     #st.info(narrative)
+
 
 def filter_logs_by_date(logs, date_range):
     """Filter logs based on the selected date range."""
@@ -783,11 +786,11 @@ def display_menstrual_cycle_metrics():
     )
 
     
-    #col3.metric("Next Period", formatted_next_period, border=True)
+    
     col3.metric("Next Period",f"{next_period_date.strftime('%b')} {next_period_date.day}",border=True)
     
     col4.metric("Prediction Strength", confidence, border=True)
-    
+
 
 # -------------------------------
 # MAIN APP
@@ -819,14 +822,17 @@ def landing_page():
      )
 
     st.divider()  
-    app = st.sidebar.selectbox("Menu",["📝 Journals","🧭 Metrics", "🔍Insights","✨ Ask Kyma", "🌏 About","❌ Log Out"])
+    app = st.sidebar.selectbox("Menu",["📝 Journals","🧬 Care Suite", "🔍Insights","✨ Ask Kyma", "🌏 About","❌ Log Out"])
 
     if app == "📝 Journals":
         today_tab()
-    elif app == "🧭 Metrics":
-        metrics_tab()
+    elif app == "🧬 Care Suite":
+        st.image("doctor.png", caption = "Wellness is her superpower. We’re just here to help you unlock it")
+        st.link_button("Contact A Doctor", "https://www.mydocng.com/")
+        #metric_tab()
     elif app == "🔍Insights":
         display_menstrual_cycle_metrics()
+        symptoms_insights()
         insights_tab()
     elif app == "✨ Ask Kyma":
         if "messages" not in st.session_state:
@@ -902,4 +908,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
