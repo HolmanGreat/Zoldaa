@@ -570,22 +570,23 @@ def metrics_tab():
 
 def insights_tab():
     df = load_logs_df(st.session_state.username)
+    user_data = cycle_data.find_one({"ID": st.session_state.username})
 
-    if df.empty:
+    if df.empty or not user_data:
         st.info("No insights yet")
         return
 
-    st.subheader("Insights")
+    #st.subheader("Insights")
 
-    avg_scores = df.groupby("symptom")["score"].mean()
+    insights, cycle_day, phase = generate_user_insights(df, user_data)
 
-    for symptom, avg in avg_scores.items():
-        if avg >= 7:
-            st.error(f"{symptom} has been consistently severe")
-        elif avg >= 4:
-            st.warning(f"{symptom} shows moderate recurring intensity")
-        else:
-            st.success(f"{symptom} remains mild")
+    # Bullet insights
+    for insight in insights:
+        st.markdown(f"- {insight}")
+
+    # AI narrative (optional but powerful)
+    narrative = generate_narrative(pipe, insights, cycle_day, phase)
+    #st.info(narrative)
 
 
 def filter_logs_by_date(logs, date_range):
@@ -827,8 +828,8 @@ def landing_page():
     elif app == "🧭 Metrics":
         metrics_tab()
     elif app == "🔍Insights":
-        #symptoms_insights()
         display_menstrual_cycle_metrics()
+        insights_tab()
     elif app == "✨ Ask Kyma":
         if "messages" not in st.session_state:
             st.session_state.messages = []
