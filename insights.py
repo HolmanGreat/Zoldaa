@@ -107,11 +107,3 @@ Response:
 
     result = pipe(prompt, max_new_tokens=120, do_sample=True, temperature=0.7)
     return result[0]["generated_text"].strip()
-
-
-def clean_narrative(text):
-    # Remove accidental labels if model still leaks them
-    text = text.replace("User cycle day:", "")
-    text = text.replace("Phase:", "")
-    text = text.replace("Insights:", "")
-    return text.strip()
