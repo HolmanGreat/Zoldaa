@@ -1,11 +1,12 @@
 import asyncio
+import numpy
 import pandas as pd
 import plotly.express as px
 import torch
 import streamlit as st
 from datetime import date
 from datetime import datetime, timedelta
-import numpy
+from insights import generate_user_insights, generate_narrative
 from pymongo import MongoClient
 from threading import Thread
 from transformers import pipeline, TextIteratorStreamer
