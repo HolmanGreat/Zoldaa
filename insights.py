@@ -85,25 +85,7 @@ def generate_user_insights(df, user_data):
 # Narrative Layer (LLM-ready)
 # -------------------------------
 def generate_narrative(pipe, insights, cycle_day, phase):
-
-    prompt = f"""
-You are a health insight assistant for a menstrual cycle tracking app.
-
-Write a natural, empathetic 2–3 sentence summary based on the user's data.
-
-Rules:
-- Do NOT repeat labels like "Cycle day" or "Insights"
-- Do NOT list items
-- Do NOT echo the input structure
-- Speak naturally and directly to the user
-
-Context:
-Cycle day: {cycle_day}
-Phase: {phase}
-Key patterns: {", ".join(insights)}
-
-Response:
-"""
-
-    result = pipe(prompt, max_new_tokens=120, do_sample=True, temperature=0.7)
-    return result[0]["generated_text"].strip()
+    prompt = f""" User cycle day: {cycle_day} 
+             Phase: {phase} Insights: 
+             {insights} Write a short, empathetic summary (2-3 sentences). """ 
+    result = pipe(prompt, max_new_tokens=120) return result[0]["generated_text"]
