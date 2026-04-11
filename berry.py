@@ -1,11 +1,12 @@
 import asyncio
+import numpy
 import pandas as pd
 import plotly.express as px
-import torch
 import streamlit as st
+import torch
 from datetime import date
 from datetime import datetime, timedelta
-import numpy
+from insights import generate_user_insights, generate_narrative
 from pymongo import MongoClient
 from threading import Thread
 from transformers import pipeline, TextIteratorStreamer
@@ -566,26 +567,26 @@ def metrics_tab():
         # 🔥 Multi-day → line chart
         st.line_chart(filtered.set_index("date")["score"])
 
-
 def insights_tab():
     df = load_logs_df(st.session_state.username)
+    user_data = cycle_data.find_one({"ID": st.session_state.username})
 
-    if df.empty:
+    if df.empty or not user_data:
         st.info("No insights yet")
         return
 
     st.subheader("Insights")
 
-    avg_scores = df.groupby("symptom")["score"].mean()
+    insights, cycle_day, phase = generate_user_insights(df, user_data)
 
-    for symptom, avg in avg_scores.items():
-        if avg >= 7:
-            st.error(f"{symptom} has been consistently severe")
-        elif avg >= 4:
-            st.warning(f"{symptom} shows moderate recurring intensity")
-        else:
-            st.success(f"{symptom} remains mild")
+    # Bullet insights
+    for insight in insights:
+        st.markdown(f"- {insight}")
 
+    # AI narrative (optional but powerful)
+    narrative = generate_narrative(pipe, insights, cycle_day, phase)
+
+    st.info(narrative)
 
 def filter_logs_by_date(logs, date_range):
     """Filter logs based on the selected date range."""
