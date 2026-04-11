@@ -567,6 +567,10 @@ def metrics_tab():
         # 🔥 Multi-day → line chart
         st.line_chart(filtered.set_index("date")["score"])
 
+def contact_medic():
+            with st.container():
+                        st.link_button("Contact A Doctor", "https://www.mydocng.com/")
+
 
 def insights_tab():
     df = load_logs_df(st.session_state.username)
@@ -827,6 +831,7 @@ def landing_page():
         today_tab()
     elif app == "🧭 Metrics":
         metrics_tab()
+        contact_medic()
     elif app == "🔍Insights":
         display_menstrual_cycle_metrics()
         insights_tab()
