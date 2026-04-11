@@ -509,8 +509,8 @@ def pick_symptoms():
 # -------------------------------
 
 def today_tab():
-    st.subheader("Journal Symptoms", divider="violet", text_alignment = "center")
-    st.image("period.png")
+    st.subheader("Journal Symptoms", text_alignment = "center")
+    st.image("period.png", width = "stretch")
     symptoms = get_all_symptoms(st.session_state.username)
 
     if not symptoms:
