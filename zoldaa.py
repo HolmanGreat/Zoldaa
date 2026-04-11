@@ -826,7 +826,8 @@ def landing_page():
     if app == "📝 Journals":
         today_tab()
     elif app == "🧭 Metrics":
-        metrics_tab()
+        #metrics_tab()
+        symptoms_insights()
         st.link_button("Contact A Doctor", "https://www.mydocng.com/")
     elif app == "🔍Insights":
         display_menstrual_cycle_metrics()
