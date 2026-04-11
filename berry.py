@@ -6,7 +6,7 @@ import streamlit as st
 import torch
 from datetime import date
 from datetime import datetime, timedelta
-from insights import generate_user_insights, generate_narrative, clean_narrative
+from insights import generate_user_insights, generate_narrative
 from pymongo import MongoClient
 from threading import Thread
 from transformers import pipeline, TextIteratorStreamer
@@ -585,17 +585,7 @@ def insights_tab():
 
     # AI narrative (optional but powerful)
     narrative = generate_narrative(pipe, insights, cycle_day, phase)
-    narrative = clean_narrative(narrative)
-    
-    st.markdown(
-        f"""
-        ### 💜 Your Body Insight Today
-        
-        {narrative}
-        """,
-        unsafe_allow_html=True
-        )
-    #st.info(narrative)
+    st.markdown(narrative)
 
 def filter_logs_by_date(logs, date_range):
     """Filter logs based on the selected date range."""
