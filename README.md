@@ -8,8 +8,6 @@
   Stand Tall & Thrive ✨
 </p>
 
-# Zoldaa
-
 **Stand Tall & Thrive ✨**
 
 Zoldaa is a women’s wellness and menstrual-cycle tracking web app built with [Streamlit](https://streamlit.io/). It helps users record daily symptoms, follow their cycle, review symptom trends, and explore wellness information through an AI-powered chat assistant.
