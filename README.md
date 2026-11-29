@@ -2,11 +2,11 @@
   <img src="Screenshot 2026-03-02 205829.png" alt="Zoldaa Logo" width="200">
 </p>
 
-<h1 align="center">Zoldaa</h1>
-
 <p align="center">
   Stand Tall & Thrive ✨
 </p>
+
+# Zoldaa
 
 **Stand Tall & Thrive ✨**
 
